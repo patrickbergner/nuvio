@@ -19,7 +19,7 @@
         "subset-font": "^2"
     },
     "scripts": {
-        "build": "npm run build:fonts && npm run build:css && npm run build:hash && npm run build:summary",
+        "build": "npm run build:fonts && npm run build:css && npm run build:hash && npm run build:licenses && npm run build:summary",
         "build:dev": "SKIP_PURGECSS=1 SKIP_ICON_SUBSET=1 SKIP_VAR_SHORTEN=1 npm run build",
         "build:fonts": "node scripts/subset-fonts.js",
         "build:css": "npm run build:css:icons && npm run build:css:sass && npm run build:css:postcss && npm run build:css:shorten && npm run build:css:report && npm run build:css:clean",
@@ -31,6 +31,7 @@
         "build:css:clean": "node -e \"require('fs').rmSync('dist/app.tmp.css'); require('fs').rmSync('src/_icons-generated.scss');\"",
         "build:css:dev": "SKIP_PURGECSS=1 SKIP_ICON_SUBSET=1 SKIP_VAR_SHORTEN=1 npm run build:css",
         "build:hash": "node scripts/hash-assets.js",
+        "build:licenses": "node -e \"const c = require('fs').copyFileSync; c('node_modules/@fontsource/source-sans-3/LICENSE', 'dist/source-sans-3.LICENSE.txt'); c('node_modules/lucide-static/LICENSE', 'dist/lucide-icons.LICENSE.txt');\"",
         "build:summary": "node scripts/report-sizes.js summary \"dist/app.*.css\" \"dist/*.woff2\""
     },
     "allowScripts": {
