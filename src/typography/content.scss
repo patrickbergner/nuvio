@@ -107,6 +107,13 @@
       }
     }
 
+    // These draw their own markers and indent.
+    ol.is-list,
+    ul.is-list {
+      list-style:           none;
+      margin-inline-start:  0;
+    }
+
     dd {
       margin-inline-start: 2em;
     }

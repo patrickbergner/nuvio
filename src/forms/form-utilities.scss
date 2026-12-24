@@ -1,10 +1,23 @@
+@use "sass:list";
 @use "sass:map";
 @use "../config" as c;
 @use "../config/themes" as t;
 @use "../config/utilities" as u;
 
-// Base mixin for .input, .textarea, .select select
-@mixin control {
+// Every color modifier as a selector list – of the wrapper, if there is one.
+@function _color-modifiers($wrapper) {
+  $list: ();
+  @each $name, $_ in c.$semantic-colors {
+    $selector: ".is-#{$name}";
+    @if $wrapper { $selector: "#{$wrapper}#{$selector} > *"; }
+    $list: list.append($list, $selector, $separator: comma);
+  }
+  @return $list;
+}
+
+// Base mixin for .input, .textarea, .select select. A select has its color
+// modifiers on the wrapper, which is then passed along and brings their rules.
+@mixin control($wrapper: null) {
   @include t.theme("background-color", "control-bg");
   @include t.theme("border-color",     "control-border");
   @include t.theme("color",            "text-highlight");
@@ -29,8 +42,11 @@
   vertical-align:  top;
   width:           100%;
 
-  @include u.placeholder {
-    @include t.theme("color", "text-muted");
+  // A select has no placeholder.
+  @if not $wrapper {
+    @include u.placeholder {
+      @include t.theme("color", "text-muted");
+    }
   }
 
   @include u.on-hover {
@@ -42,7 +58,7 @@
 
   &:focus, &:focus-within, &.is-focused {
     @include t.theme("border-color", "ink-link");
-    outline:     none;
+    outline:     2px solid transparent; // shows in high contrast, which drops the shadow
     box-shadow:  0 0 0 3px color-mix(in srgb, var(--nv-focus-ring) #{c.$focus-ring-opacity}, transparent);
   }
 
@@ -52,7 +68,9 @@
 
   // Native validation feedback. Same specificity as the :focus rule above, so it
   // has to come after it to win – and before the .is-#{$name} loop below, so an
-  // explicit color modifier still wins over it.
+  // explicit color modifier still wins over it. An optional field is valid even
+  // when empty, so success is limited to required ones. That makes its selector
+  // more specific than the modifiers, which are therefore left out by name.
   @if c.$form-validation-styling {
     @if map.has-key(c.$semantic-colors, "danger") {
       &:user-invalid {
@@ -65,7 +83,7 @@
     }
 
     @if map.has-key(c.$semantic-colors, "success") {
-      &:user-valid {
+      &:user-valid:required:not(#{_color-modifiers($wrapper)}) {
         @include t.theme("border-color", "fill-success");
 
         &:focus, &:focus-within {
@@ -81,29 +99,33 @@
     cursor:   not-allowed;
     opacity:  0.7;
 
-    @include u.placeholder {
-      @include t.theme("color", "text-muted");
+    @if not $wrapper {
+      @include u.placeholder {
+        @include t.theme("color", "text-muted");
+      }
     }
   }
 
-  @each $name, $_ in c.$semantic-colors {
-    &.is-#{$name} {
-      @include t.theme("background-color", "tint-#{$name}");
-      @include t.theme("border-color",     "fill-#{$name}");
-      @include t.theme("color",            "tint-text-#{$name}");
-      @include u.placeholder {
-        @include t.theme("color", "tint-text-#{$name}");
+  @if not $wrapper {
+    @each $name, $_ in c.$semantic-colors {
+      &.is-#{$name} {
+        @include t.theme("background-color", "tint-#{$name}");
+        @include t.theme("border-color",     "fill-#{$name}");
+        @include t.theme("color",            "tint-text-#{$name}");
+        @include u.placeholder {
+          @include t.theme("color", "tint-text-#{$name}");
+        }
+        @include u.on-hover {
+          @include t.theme("border-color", "fill-#{$name}-hover");
+        }
+        &.is-hover {
+          @include t.theme("border-color", "fill-#{$name}-hover");
+        }
+        &:active, &.is-active {
+          @include t.theme("border-color", "fill-#{$name}-active");
+        }
+        &:focus, &.is-focused { box-shadow: 0 0 0 3px color-mix(in srgb, var(--nv-ink-#{$name}) #{c.$focus-ring-opacity}, transparent); }
       }
-      @include u.on-hover {
-        @include t.theme("border-color", "fill-#{$name}-hover");
-      }
-      &.is-hover {
-        @include t.theme("border-color", "fill-#{$name}-hover");
-      }
-      &:active, &.is-active {
-        @include t.theme("border-color", "fill-#{$name}-active");
-      }
-      &:focus, &.is-focused { box-shadow: 0 0 0 3px color-mix(in srgb, var(--nv-fill-#{$name}) #{c.$focus-ring-opacity}, transparent); }
     }
   }
 }

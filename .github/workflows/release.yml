@@ -94,6 +94,9 @@ jobs:
             exit 1
           fi
 
+      - name: Test
+        run: npm test
+
       - name: Bundle sizes
         run: npm run dist-sizes
 
@@ -109,7 +112,7 @@ jobs:
           npm pack --pack-destination artifacts
           tarball="artifacts/$NAME-$VERSION.tgz"
           tar -tzf "$tarball" | sort >contents.txt
-          for f in package.json README.md LICENSE dist/nuvio.css dist/nuvio.min.css src/main-full-auto.scss ideas/sidebar-nav/_sidebar-nav.scss; do
+          for f in package.json README.md LICENSE index.scss app.scss dist/nuvio.css dist/nuvio.min.css src/main-full-auto.scss ideas/sidebar-nav/_sidebar-nav.scss; do
             if ! grep -qx "package/$f" contents.txt; then
               echo "error: $tarball lacks $f" >&2
               exit 1

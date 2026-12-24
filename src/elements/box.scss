@@ -1,5 +1,6 @@
 @use "../config" as c;
 @use "../config/themes" as t;
+@use "../config/utilities" as u;
 @use "../config/layers" as l;
 
 @include l.layer("components") {
@@ -11,12 +12,8 @@
     border-radius:  c.$box-radius;
     display:        block;
     padding:        c.$box-padding;
-    --nv-control-bg: var(--nv-surface-2);
-    --nv-control-hover: var(--nv-surface-2-hover);
-
-    a:not(.button):not(.dropdown-item) {
-      color: currentColor;
-    }
+    @include t.control-surface(2);
+    @include u.surface-links;
 
     strong {
       color: currentColor;
@@ -39,20 +36,17 @@
 
     &.is-level-bg {
       @include t.theme("background-color", "bg");
-      --nv-control-bg: var(--nv-surface-1);
-      --nv-control-hover: var(--nv-surface-1-hover);
+      @include t.control-surface(1);
     }
 
     &.is-level-2 {
       @include t.theme("background-color", "surface-2");
-      --nv-control-bg: var(--nv-surface-3);
-      --nv-control-hover: var(--nv-surface-3-hover);
+      @include t.control-surface(3);
     }
 
     &.is-level-3 {
       @include t.theme("background-color", "surface-3");
-      --nv-control-bg: var(--nv-surface-4);
-      --nv-control-hover: var(--nv-surface-4-hover);
+      @include t.control-surface(4);
     }
 
     @each $name, $_ in c.$semantic-colors {

@@ -4,6 +4,7 @@
 @include l.layer("components") {
   .footer {
     @include t.theme("background-color", "surface-1");
+    @include t.control-surface(2);
     padding: 3rem 1.5rem 6rem;
   }
 }

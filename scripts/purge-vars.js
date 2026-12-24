@@ -22,17 +22,19 @@ let css = fs.readFileSync(file, 'utf8');
 //    This covers both primary references and fallback values, e.g.:
 //      var(--nv-surface-1)
 //      var(--nv-navbar-bg, var(--nv-surface-1))
-const used = new Set();
-for (const [, name] of css.matchAll(/var\(--nv-([\w-]+)/g)) {
-  used.add(name);
-}
-
+//
 // 2. Drop declarations for variables that are never consumed.
 //    Matches both expanded form ("  --nv-NAME: #hex;\n") and
-//    compressed form ("--nv-NAME: #hex;" inside a single-line block).
-css = css.replace(/[ \t]*--nv-([\w-]+)\s*:[^;]*;[ \t]*\n?/g, (match, name) =>
-  used.has(name) ? match : ''
-);
+//    compressed form ("--nv-NAME: #hex;" inside a single-line block), where the
+//    last declaration of a block ends at the brace instead of a semicolon.
+//
+//    Loop until stable: a variable may be consumed only by one that is dropped.
+const declaration = /[ \t]*--nv-([\w-]+)\s*:[^;}]*(?:;[ \t]*\n?|(?=\}))/g;
+for (let before = null; before !== css; ) {
+  before = css;
+  const used = new Set(Array.from(css.matchAll(/var\(--nv-([\w-]+)/g), ([, name]) => name));
+  css = css.replace(declaration, (match, name) => used.has(name) ? match : '');
+}
 
 // 3. Remove rule blocks emptied by step 2, innermost first. Loop until stable:
 //    each pass strips one nesting level, and with $css-layers enabled the

@@ -11,10 +11,16 @@
   z-index:       c.$navbar-z;
 }
 
+@mixin _current-page {
+  &[aria-current="page"]::before,
+  &.is-active::before { @content; }
+}
+
 @include l.layer("components") {
   // ── .navbar ────────────────────────────────────────────────────────────────
   .navbar {
     --nv-navbar-h: #{c.$navbar-height};
+    @include t.control-surface(2);
     background-color:  var(--nv-navbar-bg, var(--nv-surface-1));
     position:          relative;
 
@@ -37,20 +43,19 @@
     }
   }
 
-  body {
-    &.has-navbar-fixed-top {
-      padding-top: c.$navbar-height;
+  // Room for a fixed bar. The scroll padding keeps anchor targets and focused
+  // controls from ending up under it.
+  @each $edge in (top, bottom) {
+    $page:  "body.has-navbar-fixed-#{$edge}";
+    $bar:   ".navbar.is-fixed-#{$edge}";
 
-      // Track the navbar's own height so a sized navbar does not leave a gap or overlap.
-      &:has(.navbar.is-fixed-top.is-small) { padding-top: c.$navbar-height-sm; }
-      &:has(.navbar.is-fixed-top.is-large) { padding-top: c.$navbar-height-lg; }
-    }
+    #{$page} { padding-#{$edge}: c.$navbar-height; }
+    html:has(> #{$page}) { scroll-padding-#{$edge}: c.$navbar-height; }
 
-    &.has-navbar-fixed-bottom {
-      padding-bottom: c.$navbar-height;
-
-      &:has(.navbar.is-fixed-bottom.is-small) { padding-bottom: c.$navbar-height-sm; }
-      &:has(.navbar.is-fixed-bottom.is-large) { padding-bottom: c.$navbar-height-lg; }
+    // Track the navbar's own height, so a sized one leaves no gap or overlap.
+    @each $size, $height in (small: c.$navbar-height-sm, large: c.$navbar-height-lg) {
+      #{$page}:has(#{$bar}.is-#{$size}) { padding-#{$edge}: $height; }
+      html:has(> #{$page} #{$bar}.is-#{$size}) { scroll-padding-#{$edge}: $height; }
     }
   }
 
@@ -89,6 +94,8 @@
         transition-property: background-color, opacity;
       }
 
+      @include u.high-contrast { background-color: ButtonText; }
+
       &:nth-child(1) {
         top: calc(50% - 8px);
       }
@@ -121,7 +128,7 @@
     color:           var(--nv-navbar-text, var(--nv-text));
     display:         block;
     line-height:     c.$line-height-base;
-    padding-block:   calc(.5rem - #{c.$control-label-y-compensation}) calc(.5rem + #{c.$control-label-y-compensation});
+    @include u.label-padding-block(.5rem);
     padding-inline:  math.div(c.$block-spacing, 2);
     position:        relative;
 
@@ -160,13 +167,11 @@
     padding-inline-end: 0;
   }
 
-  .navbar-brand a.navbar-item {
-
-    @include u.on-hover {
-      color: var(--nv-navbar-text, var(--nv-text));
-    }
-
-    &:focus {
+  // Base recolors links on hover and press – the bar keeps its own text color.
+  a.navbar-item,
+  a.navbar-link {
+    &:hover,
+    &:active {
       color: var(--nv-navbar-text, var(--nv-text));
     }
   }
@@ -175,13 +180,11 @@
   .navbar-menu .navbar-link {
 
     @include u.on-hover {
-      background-color:  var(--nv-navbar-hover, var(--nv-surface-1-hover));
-      color:             var(--nv-navbar-text, var(--nv-text));
+      background-color: var(--nv-navbar-hover, var(--nv-surface-1-hover));
     }
 
-    &:focus {
-      background-color:  var(--nv-navbar-hover, var(--nv-surface-1-hover));
-      color:             var(--nv-navbar-text, var(--nv-text));
+    &:focus-visible {
+      background-color: var(--nv-navbar-hover, var(--nv-surface-1-hover));
     }
   }
 
@@ -198,7 +201,28 @@
   }
 
   .navbar-item.is-dropdown {
-    padding: 0;
+    anchor-scope:  --nv-navbar-dropdown;
+    padding:       0;
+
+    > .navbar-link {
+      anchor-name: --nv-navbar-dropdown;
+    }
+  }
+
+  // ── Current Page ───────────────────────────────────────────────────────────
+  // A line in the item's own text color, so it shows on a branded bar as well.
+  // It is a border because high contrast drops backgrounds and shadows. Items of
+  // the brand go without: a logo that links home needs no marker.
+  .navbar-menu .navbar-item,
+  .navbar-menu .navbar-link {
+    @include _current-page {
+      border:                     0 solid;
+      border-inline-start-width:  c.$border-lg;
+      content:                    "";
+      inset:                      0;
+      pointer-events:             none;
+      position:                   absolute;
+    }
   }
 
   // ── .navbar-dropdown ───────────────────────────────────────────────────────
@@ -211,6 +235,36 @@
     a.navbar-item {
       padding-inline-end: 3rem;
     }
+
+    // ── Click-to-Open: [popover] ─────────────────────────────────────────────
+    // `popovertarget` on the .navbar-link, `popover` on the .navbar-dropdown.
+    // The browser closes it on ESC, which .is-hover cannot do.
+    &[popover] {
+      border:    0;
+      color:     inherit;
+      height:    auto;
+      inset:     auto;
+      margin:    0;
+      overflow:  visible;
+      padding:   0;
+      width:     auto;
+    }
+
+    &:popover-open {
+      background-color:        var(--nv-navbar-bg, var(--nv-surface-1));
+      display:                 block;
+      justify-self:            start;
+      min-width:               anchor-size(width);
+      position:                absolute;
+      position-anchor:         --nv-navbar-dropdown;
+      position-area:           block-end span-inline-end;
+      position-try-fallbacks:  flip-block, flip-inline, flip-block flip-inline;
+    }
+  }
+
+  .navbar-item.is-right .navbar-dropdown:popover-open {
+    justify-self:   end;
+    position-area:  block-end span-inline-start;
   }
 
   // ── .navbar-divider ────────────────────────────────────────────────────────
@@ -278,12 +332,23 @@
       &:popover-open { display: block; }
     }
 
+    // A bar at the bottom of the screen has no room below it.
+    .navbar.is-fixed-bottom .navbar-menu[popover] {
+      position-area: block-start center;
+    }
+
     .navbar-menu .navbar-item,
     .navbar-menu .navbar-link {
       align-items:     center;
       display:         flex;
       gap:             .15em;
       padding-inline:  0;
+    }
+
+    // Out at the edge of the menu, which has the padding here.
+    .navbar-menu .navbar-item,
+    .navbar-menu .navbar-link {
+      @include _current-page { inset-inline-start: math.div(c.$block-spacing, -2); }
     }
 
     @media (hover: hover) and (pointer: fine) {
@@ -293,8 +358,8 @@
       }
     }
 
-    .navbar-menu a.navbar-item:focus,
-    .navbar-menu .navbar-link:focus {
+    .navbar-menu a.navbar-item:focus-visible,
+    .navbar-menu .navbar-link:focus-visible {
       background-color: transparent;
     }
 
@@ -307,7 +372,13 @@
       flex-direction:  column;
     }
 
-    .navbar-item.is-dropdown>.navbar-dropdown {
+    // Submenus are always unfolded here, so their trigger has nothing to open:
+    // a tap on it would lift the submenu out of the menu.
+    .navbar-link[popovertarget] {
+      pointer-events: none;
+    }
+
+    .navbar-item.is-dropdown>.navbar-dropdown:not(:popover-open) {
       background:            transparent;
       border:                none;
       box-shadow:            none;
@@ -330,7 +401,7 @@
         }
       }
 
-      &.is-hoverless a.navbar-item:focus {
+      &.is-hoverless a.navbar-item:focus-visible {
         background-color: transparent;
       }
     }
@@ -398,14 +469,18 @@
       gap:          .15em;
     }
 
-    .navbar-item.is-dropdown {
-      align-items:   stretch;
-      anchor-scope:  --nv-navbar-dropdown;
-      position:      relative;
+    // Side by side in the bar, the line runs along the bottom instead.
+    :not(.navbar-dropdown) > .navbar-item,
+    .navbar-menu .navbar-link {
+      @include _current-page { border-width: 0 0 c.$border-lg; }
+    }
 
-      .navbar-dropdown {
-        background-color: var(--nv-navbar-bg, var(--nv-surface-1));
-        @include t.theme("border-color", "border");
+    .navbar-item.is-dropdown {
+      align-items:  stretch;
+      position:     relative;
+
+      .navbar-dropdown:not(:popover-open) {
+        background-color:    var(--nv-navbar-bg, var(--nv-surface-1));
         display:             none;
         inset-inline-start:  0;
         min-width:           100%;
@@ -414,46 +489,21 @@
         z-index:             c.$navbar-z - 10;
       }
 
-      &.is-right .navbar-dropdown {
+      &.is-right .navbar-dropdown:not(:popover-open) {
         inset-inline-start:  auto;
         inset-inline-end:    0;
       }
 
-      @media (hover: hover) and (pointer: fine) {
-        &.is-hover:hover {
-          .navbar-dropdown {
-            display: block;
-          }
-        }
+      // Not limited to a mouse, for the same reason as .dropdown.is-hover.
+      &.is-hover:hover,
+      &.is-hover:has(:focus-visible) {
+        .navbar-dropdown { display: block; }
       }
+    }
 
-      // Click-to-open submenu: `popovertarget` on the .navbar-link, `popover` on
-      // the .navbar-dropdown. Unlike .is-hover this also works by keyboard and
-      // on touch, so it is the better default for a navigable submenu.
-      > .navbar-link {
-        anchor-name: --nv-navbar-dropdown;
-      }
-
-      .navbar-dropdown[popover] {
-        border:                  0;
-        color:                   inherit;
-        inset:                   auto;
-        justify-self:            start;
-        margin:                  0;
-        min-width:               anchor-size(width);
-        overflow:                visible;
-        position-anchor:         --nv-navbar-dropdown;
-        position-area:           block-end span-inline-end;
-        position-try-fallbacks:  flip-block;
-
-        &:popover-open { display: block; }
-      }
-
-      &.is-right .navbar-dropdown[popover] {
-        inset:          auto;
-        justify-self:   end;
-        position-area:  block-end span-inline-start;
-      }
+    .navbar.is-fixed-bottom .navbar-item.is-dropdown .navbar-dropdown:not(:popover-open) {
+      bottom:  100%;
+      top:     auto;
     }
 
     .navbar-divider {

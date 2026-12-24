@@ -65,6 +65,8 @@ $_slot: calc(#{c.$toggle-height} - #{2 * c.$input-border-width});
       @media (prefers-reduced-motion: reduce) {
         transition: background-color c.$duration c.$easing;
       }
+
+      @include u.high-contrast { background-color: Highlight !important; }
     }
 
     @for $i from 2 through $multi-toggle-max-slots {

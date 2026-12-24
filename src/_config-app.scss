@@ -1,0 +1,16 @@
+// For applications: every component, but only the colors, columns and
+// breakpoints most of them need.
+
+// Declared here because the container widths depend on it, and handed on below,
+// as a variable of the preset's own does not reach the config by itself.
+$viewport-gap: 32px !default;
+
+@forward "config" with (
+  $semantic-color-excludes: ("secondary", "info", "bright", "dim") !default,
+  $column-count: 12 !default,
+  $viewport-gap: $viewport-gap,
+  $breakpoints: (
+    "sm":  (min: 769px,  container: 769px - $viewport-gap - 1px),
+    "md":  (min: 1152px, container: 1152px - $viewport-gap * 2),
+  ) !default,
+);

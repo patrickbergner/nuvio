@@ -10,10 +10,12 @@
     position:        relative;
     vertical-align:  top;
 
-    @media (hover: hover) and (pointer: fine) {
-      &.is-hover:hover {
-        .dropdown-menu { display: block; }
-      }
+    // Not limited to a mouse like the other hover styles: a tap leaves the
+    // trigger hovered, which is what opens the menu on a touch screen. The
+    // keyboard gets in through the focus.
+    &.is-hover:hover,
+    &.is-hover:has(:focus-visible) {
+      .dropdown-menu { display: block; }
     }
 
     // Flow-relative like the flex-based .is-right modifiers elsewhere: under
@@ -48,6 +50,8 @@
   .dropdown-content {
     @include t.theme("background-color", "surface-1");
     @include t.theme("border-color", "border");
+    @include t.theme("color", "text"); // the items inherit it, not a colored parent's
+    @include t.control-surface(2);
     border-width:    c.$dropdown-border-width;
     border-style:    solid;
     border-radius:   c.$radius;
@@ -79,18 +83,24 @@
     margin:              0;
 
     @include u.on-hover {
-      @include t.theme("background-color", "control-hover");
+      @include t.theme("background-color", "surface-1-hover");
     }
 
     // The base outline alone is easy to miss on a dense menu – tint the row too.
     &:focus-visible {
-      @include t.theme("background-color", "control-hover");
+      @include t.theme("background-color", "surface-1-hover");
     }
 
     &.is-active,
     &.is-selected {
       @include t.theme("background-color", "fill-link");
       @include t.theme("color", "fill-text-link");
+
+      @include u.high-contrast {
+        background-color:     Highlight;
+        color:                HighlightText;
+        forced-color-adjust:  none;
+      }
     }
   }
 
@@ -121,12 +131,13 @@
     color:                   inherit;
     inset:                   auto; // undo the UA's inset: 0 / margin: auto centering
     justify-self:            start;
-    margin:                  0;
+    margin:                  0.25rem 0 0; // flips along with the menu, a padding would not
     overflow:                visible;
+    padding:                 0;
     position:                absolute;
     position-anchor:         --nv-dropdown;
     position-area:           block-end span-inline-end;
-    position-try-fallbacks:  flip-block;
+    position-try-fallbacks:  flip-block, flip-inline, flip-block flip-inline;
 
     &:popover-open { display: block; }
   }
@@ -141,9 +152,13 @@
   }
 
   .dropdown.is-up .dropdown-menu[popover] {
-    inset:           auto;
-    padding-bottom:  0.25rem;
-    padding-top:     0;
-    position-area:   block-start span-inline-end;
+    inset:          auto;
+    margin:         0 0 0.25rem;
+    padding:        0;
+    position-area:  block-start span-inline-end;
+  }
+
+  .dropdown.is-right.is-up .dropdown-menu[popover] {
+    position-area: block-start span-inline-start;
   }
 }

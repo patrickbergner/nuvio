@@ -1,10 +1,16 @@
 @use "sass:color";
+@use "sass:list";
 @use "sass:map";
 @use "sass:math";
+@use "sass:meta";
 
 // ── Theme Mode ───────────────────────────────────────────────────────────────
 
 $output-mode: "auto" !default;
+
+@if not list.index(("auto", "prefer", "light", "dark"), $output-mode) {
+  @error "nuvio: $output-mode is #{meta.inspect($output-mode)}, expected \"auto\", \"prefer\", \"light\" or \"dark\"";
+}
 
 // ── Cascade Layers ───────────────────────────────────────────────────────────
 
@@ -81,6 +87,10 @@ $breakpoints: (
   "xl":  (min: 1920px, container: 1920px - $viewport-gap * 3),
 ) !default;
 
+// Below the smallest breakpoint, whatever its key: the -mobile classes apply,
+// .row stacks its columns and horizontal form fields stack their label.
+$mobile-breakpoint: list.nth(map.keys($breakpoints), 1) !default;
+
 // ── Columns ──────────────────────────────────────────────────────────────────
 
 $column-count: 24 !default;
@@ -118,24 +128,70 @@ $text-highlight-saturation-offset:  6%   !default;
 
 // light/dark: the exact fill color per theme mode
 // text-light/text-dark: foreground text on that surface
-$semantic-colors: (
+$_built-in-colors: (
   "primary":    (light: hsl(216, 98%, 52%), dark: hsl(216, 98%, 52%), text-light: #fff, text-dark: #fff),
   "secondary":  (light: hsl(208, 12%, 86%), dark: hsl(209, 11%, 38%), text-light: #000, text-dark: #fff),
   "link":       (light: hsl(216, 98%, 52%), dark: hsl(216, 98%, 52%), text-light: #fff, text-dark: #fff),
   "info":       (light: hsl(190, 90%, 50%), dark: hsl(190, 90%, 50%), text-light: #000, text-dark: #000),
   "success":    (light: hsl(152, 69%, 31%), dark: hsl(152, 69%, 31%), text-light: #fff, text-dark: #fff),
   "warning":    (light: hsl(45,  99%, 51%), dark: hsl(45,  99%, 51%), text-light: #000, text-dark: #000),
-  "danger":     (light: hsl(354, 70%, 54%), dark: hsl(354, 70%, 54%), text-light: #fff, text-dark: #fff),
+  "danger":     (light: hsl(354, 70%, 53%), dark: hsl(354, 70%, 53%), text-light: #fff, text-dark: #fff),
   "bright":     (light: hsl(210, 17%, 98%), dark: hsl(210, 17%, 98%), text-light: #000, text-dark: #000),
   "dim":        (light: hsl(210, 11%, 15%), dark: hsl(210, 11%, 15%), text-light: #fff, text-dark: #fff),
-) !default;
+);
 
+$semantic-colors:          $_built-in-colors !default;
 $semantic-color-additions: () !default;
 $semantic-color-excludes:  () !default;
 
 $semantic-colors: map.merge($semantic-colors, $semantic-color-additions);
+
+// Links, focus rings and checked controls are drawn in the link color, so
+// excluding it drops only the .is-link classes – its tokens stay.
+$token-colors: $semantic-colors;
+// A built-in name may be excluded even where a map of your own lacks it: the
+// presets do so.
+$_known-colors: map.keys(map.merge($_built-in-colors, $semantic-colors));
 @each $key in $semantic-color-excludes {
+  @if not list.index($_known-colors, $key) {
+    @error "nuvio: $semantic-color-excludes has \"#{$key}\", which is none of the colors #{meta.inspect($_known-colors)}";
+  }
   $semantic-colors: map.remove($semantic-colors, $key);
+  @if $key != "link" {
+    $token-colors: map.remove($token-colors, $key);
+  }
+}
+@if not map.has-key($token-colors, "link") {
+  @error "nuvio: $semantic-colors has no \"link\" entry – links, focus rings and checked controls are drawn in it";
+}
+
+// Fails on a key that would be ignored without a word.
+@mixin _check-keys($map, $known, $owner) {
+  @each $key, $_ in $map {
+    @if not list.index($known, $key) {
+      @error "nuvio: #{$owner} has \"#{$key}\", but takes only #{meta.inspect($known)}";
+    }
+  }
+}
+
+$_required-keys: "light", "dark";
+@if $output-mode != "dark"  { $_required-keys: list.append($_required-keys, "text-light"); }
+@if $output-mode != "light" { $_required-keys: list.append($_required-keys, "text-dark"); }
+$_fill-keys:    "light", "dark", "text-light", "text-dark";
+$_derived-keys: "hover", "active", "ink", "tint-light", "tint-light-text", "tint-dark", "tint-dark-text";
+
+@each $name, $entry in $token-colors {
+  @include _check-keys($entry, list.join($_fill-keys, $_derived-keys), "the color \"#{$name}\"");
+  @each $key in $_derived-keys {
+    @if map.has-key($entry, $key) {
+      @include _check-keys(map.get($entry, $key), ("light", "dark"), "\"#{$key}\" of the color \"#{$name}\"");
+    }
+  }
+  @each $key in $_required-keys {
+    @if map.get($entry, $key) == null {
+      @error "nuvio: the color \"#{$name}\" has no \"#{$key}\"";
+    }
+  }
 }
 
 // ── Color Derivation Offsets ─────────────────────────────────────────────────
@@ -145,6 +201,10 @@ $active-lightness-offset:  14%  !default;
 
 $outline-light-max-lightness:  40%  !default;
 $outline-dark-min-lightness:   60%  !default;
+
+// Derived text colors (ink-*, tint-light-text-*, tint-dark-text-*) are darkened
+// or lightened until they reach this WCAG contrast. 1 turns the step off.
+$text-min-contrast: 4.5 !default;
 
 $tint-light-weight-light:       7%   !default;
 $tint-light-weight-dark:        35%  !default;
@@ -164,46 +224,46 @@ $border-dark-saturation-offset:    6%   !default;
 $control-border-lightness-offset:  12%  !default;
 
 $focus-ring-opacity:      40% !default;
-$focus-ring-color-light:  map.get(map.get($semantic-colors, "link"), "light") !default;
-$focus-ring-color-dark:   map.get(map.get($semantic-colors, "link"), "dark") !default;
+$focus-ring-color-light:  map.get($token-colors, "link", "light") !default;
+$focus-ring-color-dark:   map.get($token-colors, "link", "dark") !default;
 
 // ── Light Theme Surfaces ─────────────────────────────────────────────────────
 
-$light-border:          color.adjust($light-bg, $lightness: -$border-light-lightness-offset, $saturation: -$border-light-saturation-offset) !default;
-$light-text-muted:      color.adjust($light-text, $lightness: +$text-muted-lightness-offset, $saturation: -$text-muted-saturation-offset) !default;
-$light-text-highlight:  color.adjust($light-text, $lightness: -$text-highlight-lightness-offset, $saturation: +$text-highlight-saturation-offset) !default;
-$light-control-bg:      color.adjust($light-bg, $lightness: -$surface-step-light) !default;
-$light-control-border:  color.adjust($light-border, $lightness: -$control-border-lightness-offset) !default;
+$light-border:          color.adjust($light-bg, $lightness: -$border-light-lightness-offset, $saturation: -$border-light-saturation-offset, $space: hsl) !default;
+$light-text-muted:      color.adjust($light-text, $lightness: +$text-muted-lightness-offset, $saturation: -$text-muted-saturation-offset, $space: hsl) !default;
+$light-text-highlight:  color.adjust($light-text, $lightness: -$text-highlight-lightness-offset, $saturation: +$text-highlight-saturation-offset, $space: hsl) !default;
+$light-control-bg:      color.adjust($light-bg, $lightness: -$surface-step-light, $space: hsl) !default;
+$light-control-border:  color.adjust($light-border, $lightness: -$control-border-lightness-offset, $space: hsl) !default;
 $light-control-text:    $light-text !default;
-$light-control-hover:   color.adjust($light-bg, $lightness: -($surface-step-light + $surface-hover-step)) !default;
+$light-control-hover:   color.adjust($light-bg, $lightness: -($surface-step-light + $surface-hover-step), $space: hsl) !default;
 
-$light-surface-1:        color.adjust($light-bg, $lightness: -$surface-step-light) !default;
-$light-surface-2:        color.adjust($light-bg, $lightness: -($surface-step-light * 2)) !default;
-$light-surface-3:        color.adjust($light-bg, $lightness: -($surface-step-light * 3)) !default;
-$light-surface-4:        color.adjust($light-bg, $lightness: -($surface-step-light * 4)) !default;
-$light-surface-1-hover:  color.adjust($light-bg, $lightness: -($surface-step-light     + $surface-hover-step)) !default;
-$light-surface-2-hover:  color.adjust($light-bg, $lightness: -($surface-step-light * 2 + $surface-hover-step)) !default;
-$light-surface-3-hover:  color.adjust($light-bg, $lightness: -($surface-step-light * 3 + $surface-hover-step)) !default;
-$light-surface-4-hover:  color.adjust($light-bg, $lightness: -($surface-step-light * 4 + $surface-hover-step)) !default;
+$light-surface-1:        color.adjust($light-bg, $lightness: -$surface-step-light, $space: hsl) !default;
+$light-surface-2:        color.adjust($light-bg, $lightness: -($surface-step-light * 2), $space: hsl) !default;
+$light-surface-3:        color.adjust($light-bg, $lightness: -($surface-step-light * 3), $space: hsl) !default;
+$light-surface-4:        color.adjust($light-bg, $lightness: -($surface-step-light * 4), $space: hsl) !default;
+$light-surface-1-hover:  color.adjust($light-bg, $lightness: -($surface-step-light     + $surface-hover-step), $space: hsl) !default;
+$light-surface-2-hover:  color.adjust($light-bg, $lightness: -($surface-step-light * 2 + $surface-hover-step), $space: hsl) !default;
+$light-surface-3-hover:  color.adjust($light-bg, $lightness: -($surface-step-light * 3 + $surface-hover-step), $space: hsl) !default;
+$light-surface-4-hover:  color.adjust($light-bg, $lightness: -($surface-step-light * 4 + $surface-hover-step), $space: hsl) !default;
 
 // ── Dark Theme Surfaces ──────────────────────────────────────────────────────
 
-$dark-border:          color.adjust($dark-bg, $lightness: +$border-dark-lightness-offset, $saturation: -$border-dark-saturation-offset) !default;
-$dark-text-muted:      color.adjust($dark-text, $lightness: -$text-muted-lightness-offset, $saturation: -$text-muted-saturation-offset) !default;
-$dark-text-highlight:  color.adjust($dark-text, $lightness: +$text-highlight-lightness-offset, $saturation: +$text-highlight-saturation-offset) !default;
-$dark-control-bg:      color.adjust($dark-bg, $lightness: +$surface-step-dark) !default;
-$dark-control-border:  color.adjust($dark-border, $lightness: +$control-border-lightness-offset) !default;
+$dark-border:          color.adjust($dark-bg, $lightness: +$border-dark-lightness-offset, $saturation: -$border-dark-saturation-offset, $space: hsl) !default;
+$dark-text-muted:      color.adjust($dark-text, $lightness: -$text-muted-lightness-offset, $saturation: -$text-muted-saturation-offset, $space: hsl) !default;
+$dark-text-highlight:  color.adjust($dark-text, $lightness: +$text-highlight-lightness-offset, $saturation: +$text-highlight-saturation-offset, $space: hsl) !default;
+$dark-control-bg:      color.adjust($dark-bg, $lightness: +$surface-step-dark, $space: hsl) !default;
+$dark-control-border:  color.adjust($dark-border, $lightness: +$control-border-lightness-offset, $space: hsl) !default;
 $dark-control-text:    $dark-text !default;
-$dark-control-hover:   color.adjust($dark-bg, $lightness: +($surface-step-dark + $surface-hover-step)) !default;
+$dark-control-hover:   color.adjust($dark-bg, $lightness: +($surface-step-dark + $surface-hover-step), $space: hsl) !default;
 
-$dark-surface-1:        color.adjust($dark-bg, $lightness: +$surface-step-dark) !default;
-$dark-surface-2:        color.adjust($dark-bg, $lightness: +($surface-step-dark * 2)) !default;
-$dark-surface-3:        color.adjust($dark-bg, $lightness: +($surface-step-dark * 3)) !default;
-$dark-surface-4:        color.adjust($dark-bg, $lightness: +($surface-step-dark * 4)) !default;
-$dark-surface-1-hover:  color.adjust($dark-bg, $lightness: +($surface-step-dark     + $surface-hover-step)) !default;
-$dark-surface-2-hover:  color.adjust($dark-bg, $lightness: +($surface-step-dark * 2 + $surface-hover-step)) !default;
-$dark-surface-3-hover:  color.adjust($dark-bg, $lightness: +($surface-step-dark * 3 + $surface-hover-step)) !default;
-$dark-surface-4-hover:  color.adjust($dark-bg, $lightness: +($surface-step-dark * 4 + $surface-hover-step)) !default;
+$dark-surface-1:        color.adjust($dark-bg, $lightness: +$surface-step-dark, $space: hsl) !default;
+$dark-surface-2:        color.adjust($dark-bg, $lightness: +($surface-step-dark * 2), $space: hsl) !default;
+$dark-surface-3:        color.adjust($dark-bg, $lightness: +($surface-step-dark * 3), $space: hsl) !default;
+$dark-surface-4:        color.adjust($dark-bg, $lightness: +($surface-step-dark * 4), $space: hsl) !default;
+$dark-surface-1-hover:  color.adjust($dark-bg, $lightness: +($surface-step-dark     + $surface-hover-step), $space: hsl) !default;
+$dark-surface-2-hover:  color.adjust($dark-bg, $lightness: +($surface-step-dark * 2 + $surface-hover-step), $space: hsl) !default;
+$dark-surface-3-hover:  color.adjust($dark-bg, $lightness: +($surface-step-dark * 3 + $surface-hover-step), $space: hsl) !default;
+$dark-surface-4-hover:  color.adjust($dark-bg, $lightness: +($surface-step-dark * 4 + $surface-hover-step), $space: hsl) !default;
 
 // ── Buttons ──────────────────────────────────────────────────────────────────
 
@@ -214,12 +274,12 @@ $button-font-weight:   $font-weight-medium  !default;
 $button-border-width:  $border              !default;
 $button-radius:        $radius              !default;
 $button-line-height:   $line-height-base    !default;
-$button-icon-x-compensation:  0    !default; // added horizontal padding for button icons, in px
-$button-icon-y-compensation:  .5px !default; // vertical alignment adjustment for button icons (depends on the icon library/fonts used), in px
+$button-icon-x-compensation:  0    !default; // moves button icons away from the button edge, in any unit
+$button-icon-y-compensation:  .5px !default; // vertical alignment adjustment for button icons (depends on the icon library/fonts used), in any unit
 
 // ── Text ─────────────────────────────────────────────────────────────────────
 
-$text-icon-y-compensation: 0 !default; // vertical alignment adjustment for text inline icons (depends on the icon library/fonts used), in px
+$text-icon-y-compensation: 0 !default; // vertical alignment adjustment for text inline icons (depends on the icon library/fonts used), in any unit
 
 // Optical centering for labels inside fixed-height controls (button, tag,
 // navbar item, segmented). A font reserves more room below the baseline than
@@ -238,9 +298,9 @@ $input-line-height:   $line-height-base !default;
 $input-radius:        $radius !default;
 $input-height:        2.5em !default;
 
-// Styles :user-invalid / :user-valid on .input, .textarea and .select select.
-// Both pseudo-classes only match after the user has interacted, so no premature
-// error state. Set false to opt out of automatic validation feedback.
+// Styles :user-invalid on .input, .textarea and .select select, and :user-valid
+// if they are required. Both pseudo-classes only match after the user has
+// interacted, so no premature error state. Set false to opt out.
 $form-validation-styling: true !default;
 
 $file-name-max-width: 16em !default;
@@ -314,9 +374,9 @@ $placeholder-line-height:       .75em  !default;
 
 // ── Navbar Component ─────────────────────────────────────────────────────────
 
-$navbar-height-sm:    3rem    !default;
-$navbar-height:       4rem    !default;
-$navbar-height-lg:    5rem    !default;
-$navbar-img-padding:  .75rem  !default;
-$navbar-z:            30      !default;
-$navbar-breakpoint:   "sm"    !default;
+$navbar-height-sm:    3rem                !default;
+$navbar-height:       4rem                !default;
+$navbar-height-lg:    5rem                !default;
+$navbar-img-padding:  .75rem              !default;
+$navbar-z:            30                  !default;
+$navbar-breakpoint:   $mobile-breakpoint  !default;

@@ -1,0 +1,6 @@
+// The same with the preset for applications, src/config-app:
+//
+//   @use "nuvio/app" with ($light-bg: #fff);
+
+@forward "src/config-app";
+@use "src/includes-full";

@@ -36,134 +36,10 @@
             transform: translateZ(0);
         }
 
-        .navbar-color-example1,
-        html.is-light .navbar-color-example1 {
-            --nv-navbar-bg: hsl(321, 66%, 60%);
-            --nv-navbar-text: hsl(321, 66%, 95%);
-            --nv-navbar-hover: hsl(321, 66%, 40%);
-        }
-
-        html.is-dark .navbar-color-example1 {
-            --nv-navbar-bg: hsl(321, 56%, 17%);
-            --nv-navbar-text: hsl(321, 11%, 89%);
-            --nv-navbar-hover: hsl(321, 78%, 22%);
-        }
-
-        @media (prefers-color-scheme: dark) {
-            .navbar-color-example1 {
-                --nv-navbar-bg: hsl(321, 56%, 17%);
-                --nv-navbar-text: hsl(321, 11%, 89%);
-                --nv-navbar-hover: hsl(321, 78%, 22%);
-            }
-        }
-
-        /* ── #navbar-mobile-example: force mobile (under-sm) layout regardless of viewport ── */
-        /* Just for demonstration purposes, nothing one would ever need regularly */
-
-        /* Undo desktop flex rules that fire at the md breakpoint */
-        #navbar-mobile-example .navbar {
-            display: block !important;
-            align-items: initial !important;
-        }
-
-        #navbar-mobile-example .navbar-burger {
-            display: block !important;
-        }
-
-        #navbar-mobile-example .navbar>.container {
-            display: block !important;
-            align-items: initial !important;
-        }
-
-        /* The menu is shown open on purpose – this frame is a still life of the
-           collapsed navbar, not an interactive one. */
-        #navbar-mobile-example .navbar-menu {
-            display: block !important;
-            align-items: initial !important;
-            flex-grow: initial !important;
-        }
-
-        #navbar-mobile-example .navbar-burger span:nth-child(1) {
-            transform: translateY(7px) rotate(45deg);
-        }
-
-        #navbar-mobile-example .navbar-burger span:nth-child(2) {
-            opacity: 0;
-        }
-
-        #navbar-mobile-example .navbar-burger span:nth-child(3) {
-            transform: translateY(-7px) rotate(-45deg);
-        }
-
-        #navbar-mobile-example .navbar-start,
-        #navbar-mobile-example .navbar-end {
-            display: block !important;
-            align-items: initial !important;
-        }
-
-        #navbar-mobile-example .navbar-item,
-        #navbar-mobile-example .navbar-link {
-            display: block !important;
-            align-items: initial !important;
-        }
-
-        #navbar-mobile-example .navbar-brand .navbar-item {
-            display: flex !important;
-            align-items: center !important;
-        }
-
-        /* Mobile-specific styles (mirrors the u.bp-below(md) block in navbar.scss) */
-        #navbar-mobile-example .navbar-brand {
-            padding-inline-start: .75rem;
-        }
-
-        #navbar-mobile-example .navbar>.container .navbar-burger {
-            margin-inline-end: -.4rem;
-        }
-
-        #navbar-mobile-example .navbar-brand .navbar-item.is-fullwidth-mobile {
-            flex: 1 1 auto;
-        }
-
-        #navbar-mobile-example .navbar-link::after {
-            display: none !important;
-        }
-
-        #navbar-mobile-example .navbar-menu {
-            background-color: var(--nv-navbar-bg, var(--nv-surface-1));
-            padding: .5rem 0;
-            padding-inline-start: .75rem;
-        }
-
-        #navbar-mobile-example .navbar-menu .navbar-end {
-            margin-top: .8rem;
-        }
-
-        #navbar-mobile-example .navbar-menu .navbar-item,
-        #navbar-mobile-example .navbar-menu .navbar-link {
-            padding-inline: 0 !important;
-        }
-
-        #navbar-mobile-example .navbar-menu a.navbar-item:hover,
-        #navbar-mobile-example .navbar-menu a.navbar-item:focus,
-        #navbar-mobile-example .navbar-menu .navbar-link:hover,
-        #navbar-mobile-example .navbar-menu .navbar-link:focus {
-            background-color: transparent !important;
-        }
-
-        #navbar-mobile-example .navbar-menu .navbar-divider {
-            display: block;
-        }
-
-        #navbar-mobile-example .navbar-item.is-dropdown>.navbar-dropdown {
-            background: transparent !important;
-            border: none !important;
-            box-shadow: none !important;
-            display: block !important;
-            padding-inline-start: 1.2rem;
-            position: static !important;
-            top: auto !important;
-            inset-inline-start: auto !important;
+        .navbar-color-example1 {
+            --nv-navbar-bg: light-dark(hsl(321, 66%, 60%), hsl(321, 56%, 17%));
+            --nv-navbar-text: light-dark(hsl(321, 66%, 95%), hsl(321, 11%, 89%));
+            --nv-navbar-hover: light-dark(hsl(321, 66%, 40%), hsl(321, 78%, 22%));
         }
 
         /* ── .theme-switch: pin the (JS-free) theme radios to the corner ──────── */
@@ -221,6 +97,9 @@
 
 <body>
 
+    <!-- Out of sight until it has the focus: press Tab right after loading the page -->
+    <a class="skip-link" href="#container">Skip to the components</a>
+
     <!-- Theme switch, no JavaScript: the framework matches html:has(.theme-light:checked) -->
     <!-- and html:has(.theme-dark:checked); the unclassed radio means "follow the system". -->
     <div class="segmented is-small theme-switch" role="group" aria-label="Color theme">
@@ -256,87 +135,90 @@
             <pre class="block"><code>npm install nuvio</code></pre>
             <pre class="block"><code>import 'nuvio/dist/nuvio.css'</code></pre>
             <p class="halfblock">To change colors, typography, breakpoints or the set of components, compile Nuvio from its <a href="https://github.com/patrickbergner/nuvio#customization-with-sass" target="_blank">Sass sources</a> instead:</p>
-            <pre class="block"><code>@use "nuvio/src/config" with (
-  $semantic-color-excludes: ("bright", "dim"),
-);
-@use "nuvio/src/includes-full";</code></pre>
-            <p>Everything on this page works from Chrome and Edge 135, Firefox 147 and Safari 26.2 on.</p>
+            <pre class="halfblock"><code>@use "nuvio/app" with (
+  $light-bg: #fff,
+  $radius:   0.25rem,
+);</code></pre>
+            <p class="block"><code>nuvio/app</code> is the preset for applications: all components, but only the colors <code>primary</code>, <code>link</code>, <code>success</code>, <code>warning</code> and <code>danger</code>, 12 columns and the breakpoints <code>sm</code> and <code>md</code>. <code>nuvio</code> brings everything on this page.</p>
+            <p>Everything on this page works from Chrome and Edge 135, Firefox 147 and Safari 26.2 on. Only closing a modal by clicking next to it takes Safari 27.3.</p>
         </section>
 
         <section class="mt-7">
-            <h2 class="title is-level-2">Builds as Small as <span><!-- §§_SIZE_SMALLEST_§§ -->19</span> KiB (Base Feature Set)</h2>
+            <h2 class="title is-level-2">Builds as Small as <span><!-- §§_SIZE_SMALLEST_§§ -->21</span> KiB (Base Feature Set)</h2>
             <p class="halfblock">Nuvio comes as 16 pre-built files: two feature sets in four theme modes, each minified and unminified. The <strong>full</strong> set holds every component on this page. The <strong>base</strong> set keeps the layout, the 12-column grid, spacing, boxes, notifications and four semantic colors – enough structure for widgets and server-rendered pages.</p>
             <p class="block">The theme mode decides how much of the color system ships: <code>auto</code> follows the system setting and can be overridden, <code>prefer</code> only follows it, <code>light</code> and <code>dark</code> carry one palette each.</p>
-            <table class="table is-fullwidth block">
-                <thead>
-                    <tr>
-                        <th>File</th>
-                        <th>Feature Set</th>
-                        <th>Theme Mode</th>
-                        <th class="is-aligned-end">Minified</th>
-                        <th class="is-aligned-end">Gzipped</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td><code>nuvio.min.css</code></td>
-                        <td>Full</td>
-                        <td><code>auto</code></td>
-                        <td class="is-aligned-end"><span><!-- §§_SIZE_NUVIO_§§ -->202.0</span> KiB</td>
-                        <td class="is-aligned-end"><span><!-- §§_GZIP_NUVIO_§§ -->23.2</span> KiB</td>
-                    </tr>
-                    <tr>
-                        <td><code>nuvio-prefer.min.css</code></td>
-                        <td>Full</td>
-                        <td><code>prefer</code></td>
-                        <td class="is-aligned-end"><span><!-- §§_SIZE_NUVIO_PREFER_§§ -->195.0</span> KiB</td>
-                        <td class="is-aligned-end"><span><!-- §§_GZIP_NUVIO_PREFER_§§ -->23.0</span> KiB</td>
-                    </tr>
-                    <tr>
-                        <td><code>nuvio-light.min.css</code></td>
-                        <td>Full</td>
-                        <td><code>light</code></td>
-                        <td class="is-aligned-end"><span><!-- §§_SIZE_NUVIO_LIGHT_§§ -->191.6</span> KiB</td>
-                        <td class="is-aligned-end"><span><!-- §§_GZIP_NUVIO_LIGHT_§§ -->22.6</span> KiB</td>
-                    </tr>
-                    <tr>
-                        <td><code>nuvio-dark.min.css</code></td>
-                        <td>Full</td>
-                        <td><code>dark</code></td>
-                        <td class="is-aligned-end"><span><!-- §§_SIZE_NUVIO_DARK_§§ -->191.6</span> KiB</td>
-                        <td class="is-aligned-end"><span><!-- §§_GZIP_NUVIO_DARK_§§ -->22.6</span> KiB</td>
-                    </tr>
-                    <tr>
-                        <td><code>nuvio-base.min.css</code></td>
-                        <td>Base</td>
-                        <td><code>auto</code></td>
-                        <td class="is-aligned-end"><span><!-- §§_SIZE_NUVIO_BASE_§§ -->23.6</span> KiB</td>
-                        <td class="is-aligned-end"><span><!-- §§_GZIP_NUVIO_BASE_§§ -->4.0</span> KiB</td>
-                    </tr>
-                    <tr>
-                        <td><code>nuvio-base-prefer.min.css</code></td>
-                        <td>Base</td>
-                        <td><code>prefer</code></td>
-                        <td class="is-aligned-end"><span><!-- §§_SIZE_NUVIO_BASE_PREFER_§§ -->20.8</span> KiB</td>
-                        <td class="is-aligned-end"><span><!-- §§_GZIP_NUVIO_BASE_PREFER_§§ -->3.9</span> KiB</td>
-                    </tr>
-                    <tr>
-                        <td><code>nuvio-base-light.min.css</code></td>
-                        <td>Base</td>
-                        <td><code>light</code></td>
-                        <td class="is-aligned-end"><span><!-- §§_SIZE_NUVIO_BASE_LIGHT_§§ -->19.3</span> KiB</td>
-                        <td class="is-aligned-end"><span><!-- §§_GZIP_NUVIO_BASE_LIGHT_§§ -->3.7</span> KiB</td>
-                    </tr>
-                    <tr>
-                        <td><code>nuvio-base-dark.min.css</code></td>
-                        <td>Base</td>
-                        <td><code>dark</code></td>
-                        <td class="is-aligned-end"><span><!-- §§_SIZE_NUVIO_BASE_DARK_§§ -->19.3</span> KiB</td>
-                        <td class="is-aligned-end"><span><!-- §§_GZIP_NUVIO_BASE_DARK_§§ -->3.7</span> KiB</td>
-                    </tr>
-                </tbody>
-            </table>
-            <p>Smaller still: compile only the modules you use, or strip whatever your pages don’t reference. The <a href="https://patrickbergner.github.io/nuvio/minimized-bundle/" target="_blank">minimized bundle demo</a> takes the second route with PurgeCSS and ships its whole stylesheet in <span><!-- §§_SIZE_BUNDLE_DEMO_§§ -->30.8</span> KiB, <span><!-- §§_GZIP_BUNDLE_DEMO_§§ -->5.6</span> KiB gzipped – its <a href="https://github.com/patrickbergner/nuvio/tree/main/demos/02-minimized-custom-bundle" target="_blank">build pipeline</a> is ready to copy.</p>
+            <div class="table-container" tabindex="0" role="region" aria-label="Bundle sizes">
+                <table class="table is-fullwidth">
+                    <thead>
+                        <tr>
+                            <th>File</th>
+                            <th>Feature Set</th>
+                            <th>Theme Mode</th>
+                            <th class="is-aligned-end">Minified</th>
+                            <th class="is-aligned-end">Gzipped</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><code>nuvio.min.css</code></td>
+                            <td>Full</td>
+                            <td><code>auto</code></td>
+                            <td class="is-aligned-end"><span><!-- §§_SIZE_NUVIO_§§ -->183.5</span> KiB</td>
+                            <td class="is-aligned-end"><span><!-- §§_GZIP_NUVIO_§§ -->23.0</span> KiB</td>
+                        </tr>
+                        <tr>
+                            <td><code>nuvio-prefer.min.css</code></td>
+                            <td>Full</td>
+                            <td><code>prefer</code></td>
+                            <td class="is-aligned-end"><span><!-- §§_SIZE_NUVIO_PREFER_§§ -->183.2</span> KiB</td>
+                            <td class="is-aligned-end"><span><!-- §§_GZIP_NUVIO_PREFER_§§ -->22.9</span> KiB</td>
+                        </tr>
+                        <tr>
+                            <td><code>nuvio-light.min.css</code></td>
+                            <td>Full</td>
+                            <td><code>light</code></td>
+                            <td class="is-aligned-end"><span><!-- §§_SIZE_NUVIO_LIGHT_§§ -->181.6</span> KiB</td>
+                            <td class="is-aligned-end"><span><!-- §§_GZIP_NUVIO_LIGHT_§§ -->22.6</span> KiB</td>
+                        </tr>
+                        <tr>
+                            <td><code>nuvio-dark.min.css</code></td>
+                            <td>Full</td>
+                            <td><code>dark</code></td>
+                            <td class="is-aligned-end"><span><!-- §§_SIZE_NUVIO_DARK_§§ -->182.0</span> KiB</td>
+                            <td class="is-aligned-end"><span><!-- §§_GZIP_NUVIO_DARK_§§ -->22.7</span> KiB</td>
+                        </tr>
+                        <tr>
+                            <td><code>nuvio-base.min.css</code></td>
+                            <td>Base</td>
+                            <td><code>auto</code></td>
+                            <td class="is-aligned-end"><span><!-- §§_SIZE_NUVIO_BASE_§§ -->22.3</span> KiB</td>
+                            <td class="is-aligned-end"><span><!-- §§_GZIP_NUVIO_BASE_§§ -->4.2</span> KiB</td>
+                        </tr>
+                        <tr>
+                            <td><code>nuvio-base-prefer.min.css</code></td>
+                            <td>Base</td>
+                            <td><code>prefer</code></td>
+                            <td class="is-aligned-end"><span><!-- §§_SIZE_NUVIO_BASE_PREFER_§§ -->22.0</span> KiB</td>
+                            <td class="is-aligned-end"><span><!-- §§_GZIP_NUVIO_BASE_PREFER_§§ -->4.1</span> KiB</td>
+                        </tr>
+                        <tr>
+                            <td><code>nuvio-base-light.min.css</code></td>
+                            <td>Base</td>
+                            <td><code>light</code></td>
+                            <td class="is-aligned-end"><span><!-- §§_SIZE_NUVIO_BASE_LIGHT_§§ -->21.4</span> KiB</td>
+                            <td class="is-aligned-end"><span><!-- §§_GZIP_NUVIO_BASE_LIGHT_§§ -->3.9</span> KiB</td>
+                        </tr>
+                        <tr>
+                            <td><code>nuvio-base-dark.min.css</code></td>
+                            <td>Base</td>
+                            <td><code>dark</code></td>
+                            <td class="is-aligned-end"><span><!-- §§_SIZE_NUVIO_BASE_DARK_§§ -->21.6</span> KiB</td>
+                            <td class="is-aligned-end"><span><!-- §§_GZIP_NUVIO_BASE_DARK_§§ -->4.0</span> KiB</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <p>Smaller still: compile only the modules you use, or strip whatever your pages don’t reference. The <a href="https://patrickbergner.github.io/nuvio/minimized-bundle/" target="_blank">minimized bundle demo</a> takes the second route with PurgeCSS and ships its whole stylesheet in <span><!-- §§_SIZE_BUNDLE_DEMO_§§ -->30.2</span> KiB, <span><!-- §§_GZIP_BUNDLE_DEMO_§§ -->5.8</span> KiB gzipped – its <a href="https://github.com/patrickbergner/nuvio/tree/main/demos/02-minimized-custom-bundle" target="_blank">build pipeline</a> is ready to copy.</p>
         </section>
 
         <section class="mt-7">
@@ -346,6 +228,7 @@
                 <li><a href="#grid">Grid System</a></li>
                 <li><a href="#boxes">Boxes</a></li>
                 <li><a href="#notifications">Notifications</a></li>
+                <li><a href="#themes">Light &amp; Dark Sections</a></li>
                 <li><a href="#typography">Typography</a></li>
                 <li><a href="#richtext">Styling Unstyled Markup</a></li>
                 <li><a href="#headings">Headings – Titles, Subtitles &amp; Levels</a></li>
@@ -376,26 +259,26 @@
             <p class="mt-6 mb-2"><strong><code class="is-size-3">.container</code></strong> – resize to see the responsive <code>max-width</code> steps (this page uses it)</p>
             <div class="block has-radius-none is-size-3 is-family-mono is-aligned-centered py-4 px-5" style="background-color: var(--nv-tint-primary);">
                 <div class="rows-stretched has-gap-5">
-                    <span><strong>100%</strong> until <span><!-- §§_CONT_BP_1_§§ -->768px</span><span class="ml-3 is-size-2">("mobile" viewport)</span></span>
-                    <span><strong><span><!-- §§_CONT_MW_1_§§ -->736px</span></strong> until <span><!-- §§_CONT_BP_2_§§ -->1152px</span><span class="ml-3 is-size-2">("sm" viewport)</span></span>
-                    <span><strong><span><!-- §§_CONT_MW_2_§§ -->1088px</span></strong> until <span><!-- §§_CONT_BP_3_§§ -->1600px</span><span class="ml-3 is-size-2">("md" viewport)</span></span>
-                    <span><strong><span><!-- §§_CONT_MW_3_§§ -->1504px</span></strong> until <span><!-- §§_CONT_BP_4_§§ -->1920px</span><span class="ml-3 is-size-2">("lg" viewport)</span></span>
-                    <span><strong><span><!-- §§_CONT_MW_4_§§ -->1824px</span></strong> above<span class="ml-3 is-size-2">("xl" viewport)</span></span>
+                    <span><strong>100%</strong> until 768px<span class="ml-3 is-size-2">("mobile" viewport)</span></span>
+                    <span><strong>736px</strong> until 1152px<span class="ml-3 is-size-2">("sm" viewport)</span></span>
+                    <span><strong>1088px</strong> until 1600px<span class="ml-3 is-size-2">("md" viewport)</span></span>
+                    <span><strong>1504px</strong> until 1920px<span class="ml-3 is-size-2">("lg" viewport)</span></span>
+                    <span><strong>1824px</strong> above<span class="ml-3 is-size-2">("xl" viewport)</span></span>
                 </div>
             </div>
 
             <p class="mt-7 mb-2"><strong><code class="is-size-3">.container .is-max-[bp]</code></strong> – lock container <code>max-width</code> at a specific viewport, responsive below</p>
             <div class="block container is-max-sm" style="padding-inline: 0;">
-                <div class="block has-radius-none is-size-3 is-family-mono is-aligned-centered py-4 px-5" style="background-color: var(--nv-tint-primary);">container is-max-sm (<span><!-- §§_CONT_MW_1_§§ -->736px</span>)</div>
+                <div class="block has-radius-none is-size-3 is-family-mono is-aligned-centered py-4 px-5" style="background-color: var(--nv-tint-primary);">container is-max-sm (736px)</div>
             </div>
             <div class="block container is-max-md" style="padding-inline: 0;">
-                <div class="block has-radius-none is-size-3 is-family-mono is-aligned-centered py-4 px-5" style="background-color: var(--nv-tint-primary);">container is-max-md (<span><!-- §§_CONT_MW_2_§§ -->1088px</span>)</div>
+                <div class="block has-radius-none is-size-3 is-family-mono is-aligned-centered py-4 px-5" style="background-color: var(--nv-tint-primary);">container is-max-md (1088px)</div>
             </div>
             <div class="block container is-max-lg" style="padding-inline: 0;">
-                <div class="block has-radius-none is-size-3 is-family-mono is-aligned-centered py-4 px-5" style="background-color: var(--nv-tint-primary);">container is-max-lg (<span><!-- §§_CONT_MW_3_§§ -->1504px</span>)</div>
+                <div class="block has-radius-none is-size-3 is-family-mono is-aligned-centered py-4 px-5" style="background-color: var(--nv-tint-primary);">container is-max-lg (1504px)</div>
             </div>
             <div class="block container is-max-xl" style="padding-inline: 0;">
-                <div class="block has-radius-none is-size-3 is-family-mono is-aligned-centered py-4 px-5" style="background-color: var(--nv-tint-primary);">container is-max-xl (<span><!-- §§_CONT_MW_4_§§ -->1824px</span>)</div>
+                <div class="block has-radius-none is-size-3 is-family-mono is-aligned-centered py-4 px-5" style="background-color: var(--nv-tint-primary);">container is-max-xl (1824px)</div>
             </div>
 
             <p class="mt-7 mb-2"><strong><code class="is-size-3">.container .is-fluid</code></strong> – always spans the full viewport width with horizontal padding only</p>
@@ -417,7 +300,7 @@
             <p class="mb-6">It allows greater freedom than traditional 12 column grids, is divisible by 12 • 8 • 6 • 4 • 3 and 2 for harmonic ratios, and approximates the golden ratio with 15&#8239;+&#8239;9 wide columns much closer. The number of columns is easily changeable in custom builds.</p>
 
             <p class="mb-2"><strong>Equal-ratio, auto-width</strong> <code class="is-size-3">.col</code>s in a <code class="is-size-3">.row</code></p>
-            <p class="mb-2">Columns always collapse to 100% wide rows on the mobile viewport – resize to try</p>
+            <p class="mb-2">Columns collapse to 100% wide rows on the mobile viewport – resize to try</p>
             <div class="row">
                 <div class="col">
                     <div class="box is-primary is-family-mono">.col</div>
@@ -481,28 +364,48 @@
             <p class="mt-5 mb-2">Columns can have <strong>different ratios</strong> for <strong>different breakpoints</strong> with <code class="is-size-3">.is-[size]-[bp]</code> – resize to try</p>
             <div class="row">
                 <div class="col is-12-sm is-6-md is-4-lg is-3-xl">
-                    <div class="box is-primary is-family-mono">.col .is-12-sm .is-6-md .is-4-lg .is-3-lg</div>
+                    <div class="box is-primary is-family-mono">.col .is-12-sm .is-6-md .is-4-lg .is-3-xl</div>
                 </div>
                 <div class="col is-12-sm is-6-md is-4-lg is-3-xl">
-                    <div class="box is-info is-family-mono">.col .is-12-sm .is-6-md .is-4-lg .is-3-lg</div>
+                    <div class="box is-info is-family-mono">.col .is-12-sm .is-6-md .is-4-lg .is-3-xl</div>
                 </div>
                 <div class="col is-12-sm is-6-md is-4-lg is-3-xl">
-                    <div class="box is-primary is-family-mono">.col .is-12-sm .is-6-md .is-4-lg .is-3-lg</div>
+                    <div class="box is-primary is-family-mono">.col .is-12-sm .is-6-md .is-4-lg .is-3-xl</div>
                 </div>
                 <div class="col is-12-sm is-6-md is-4-lg is-3-xl">
-                    <div class="box is-info is-family-mono">.col .is-12-sm .is-6-md .is-4-lg .is-3-lg</div>
+                    <div class="box is-info is-family-mono">.col .is-12-sm .is-6-md .is-4-lg .is-3-xl</div>
                 </div>
                 <div class="col is-12-sm is-6-md is-4-lg is-3-xl">
-                    <div class="box is-primary is-family-mono">.col .is-12-sm .is-6-md .is-4-lg .is-3-lg</div>
+                    <div class="box is-primary is-family-mono">.col .is-12-sm .is-6-md .is-4-lg .is-3-xl</div>
                 </div>
                 <div class="col is-12-sm is-6-md is-4-lg is-3-xl">
-                    <div class="box is-info is-family-mono">.col .is-12-sm .is-6-md .is-4-lg .is-3-lg</div>
+                    <div class="box is-info is-family-mono">.col .is-12-sm .is-6-md .is-4-lg .is-3-xl</div>
                 </div>
                 <div class="col is-12-sm is-6-md is-4-lg is-3-xl">
                     <div class="box is-primary is-family-mono">.col .is-12-sm .is-6-md .is-4-lg .is-3-xl</div>
                 </div>
                 <div class="col">
                     <div class="box is-info is-family-mono">.col (auto width)</div>
+                </div>
+            </div>
+
+            <p class="mt-5 mb-2">Columns <strong>stay side by side on the mobile viewport</strong> with <code class="is-size-3">.row .is-mobile</code> – the plain <code class="is-size-3">.is-[size]</code> and <code class="is-size-3">.has-offset-[size]</code> apply there as well</p>
+            <div class="row is-mobile">
+                <div class="col is-9">
+                    <div class="box is-primary is-family-mono">.col .is-9</div>
+                </div>
+                <div class="col is-15">
+                    <div class="box is-info is-family-mono">.col .is-15</div>
+                </div>
+            </div>
+
+            <p class="mt-5 mb-2">A column is <strong>as wide as its content</strong> with <code class="is-size-3">.col .is-narrow</code> – the others share the rest</p>
+            <div class="row is-mobile">
+                <div class="col is-narrow">
+                    <div class="box is-primary is-family-mono">.col .is-narrow</div>
+                </div>
+                <div class="col">
+                    <div class="box is-info is-family-mono">.col</div>
                 </div>
             </div>
 
@@ -908,6 +811,60 @@
             </div>
         </section>
 
+        <section class="mt-7" id="themes">
+            <h2 class="title is-level-2 add-to-toc">Light &amp; Dark Sections</h2>
+            <p class="halfblock">A part of the page can have a theme of its own. <code class="is-size-3">.theme-dark</code> and <code class="is-size-3">.theme-light</code> give an element the background and text color of that theme, and everything inside follows, the browser’s own form controls included.</p>
+            <p class="block">These two stay as they are, whatever the switch in the corner is set to. Only on paper both are light.</p>
+            <div class="row">
+                <div class="col is-12-sm">
+                    <div class="theme-light has-border-small has-radius-large is-fullheight p-5">
+                        <p class="title is-level-5 is-family-mono">.theme-light</p>
+                        <p class="block">Text, <a href="#themes">a link</a> and <strong>emphasis</strong>, all in the light palette.</p>
+                        <div class="field">
+                            <div class="control has-icons-left">
+                                <input class="input" type="text" aria-label="Name" placeholder="Name">
+                                <span class="icon is-left"><i class="icon-user"></i></span>
+                            </div>
+                        </div>
+                        <div class="rows-leading has-align-items-center has-gap-3 block">
+                            <button type="button" class="button is-primary">Save</button>
+                            <button type="button" class="button">Cancel</button>
+                            <button type="button" class="button is-ghost is-danger">Delete</button>
+                            <label class="checkbox"><input type="checkbox" checked> Checkbox</label>
+                            <label class="toggle"><input type="checkbox" checked> Toggle</label>
+                        </div>
+                        <div class="box">A <code>.box</code> inside</div>
+                    </div>
+                </div>
+                <div class="col is-12-sm">
+                    <div class="theme-dark has-border-small has-radius-large is-fullheight p-5">
+                        <p class="title is-level-5 is-family-mono">.theme-dark</p>
+                        <p class="block">Text, <a href="#themes">a link</a> and <strong>emphasis</strong>, all in the dark palette.</p>
+                        <div class="field">
+                            <div class="control has-icons-left">
+                                <input class="input" type="text" aria-label="Name" placeholder="Name">
+                                <span class="icon is-left"><i class="icon-user"></i></span>
+                            </div>
+                        </div>
+                        <div class="rows-leading has-align-items-center has-gap-3 block">
+                            <button type="button" class="button is-primary">Save</button>
+                            <button type="button" class="button">Cancel</button>
+                            <button type="button" class="button is-ghost is-danger">Delete</button>
+                            <label class="checkbox"><input type="checkbox" checked> Checkbox</label>
+                            <label class="toggle"><input type="checkbox" checked> Toggle</label>
+                        </div>
+                        <div class="box">A <code>.box</code> inside</div>
+                    </div>
+                </div>
+            </div>
+            <p class="halfblock">A component with a surface of its own keeps that surface and only changes the theme:</p>
+            <div class="rows-stretched">
+                <div class="box theme-light is-family-mono">.box .theme-light</div>
+                <div class="box theme-dark is-family-mono">.box .theme-dark</div>
+                <div class="notification theme-dark is-family-mono">.notification .theme-dark</div>
+            </div>
+        </section>
+
         <section class="mt-7" id="typography">
             <h2 class="title is-level-2 add-to-toc">Typography</h2>
 
@@ -1040,6 +997,17 @@
                         <p class="mb-2"><code class="is-size-3">.has-no-linebreak</code></p>
                         <div class="notification is-family-mono nowrap-demo">Call our support at <span class="has-no-linebreak">+1 (555) 123-4567</span> now.</div>
                     </div>
+                </div>
+            </div>
+
+            <h3 class="title is-level-4 mb-4 mt-5">Truncated Text</h3>
+            <p class="mb-3"><code class="is-size-3">.is-truncated</code> keeps a text on one line and cuts it off with an ellipsis where the room ends. It works on blocks, inline blocks and flex items, but not on a plain <code class="is-size-3">&lt;span&gt;</code>.</p>
+            <div class="row is-mobile is-vcentered has-gap-2" style="max-width: 24rem;">
+                <div class="col">
+                    <p class="is-truncated">Minutes of the annual general meeting, second draft.pdf</p>
+                </div>
+                <div class="col is-narrow">
+                    <button type="button" class="button is-small">Open</button>
                 </div>
             </div>
 
@@ -1380,7 +1348,7 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="is-size-2">A ghost button takes its color from the <code>link</code> ink, which is tuned for the page background and turns unreadable on a solid fill. The hatch pins it to the panel’s own text color instead. Links get the same treatment – but inside <code>.notification</code> and <code>.box</code> they are already re-bound this way, so the hatch is only needed on containers built from the background and text helpers.</div>
+                        <div class="is-size-2">A ghost button is drawn in an ink, by default that of <code>link</code>. Inks are tuned for the page background and turn unreadable on a solid fill. The hatch pins it to the panel’s own text color instead. Links get the same treatment – but inside <code>.notification</code> and <code>.box</code> they are already re-bound this way, with an underline to tell them from the text, so the hatch is only needed on containers built from the background and text helpers.</div>
                     </div>
                 </div>
                 <div class="col is-24 is-12-md">
@@ -1643,7 +1611,7 @@
             <div class="examplebox">
                 <div class="content">
                     <h1>Heading level 1</h1>
-                    <p>Lorem ipsum dolor sit amet, consectetuer adipiscing elit. Headings, paragraphs and inline elements like <a>links</a>, <strong>strong</strong>, <em>emphasis</em> and <code>code</code> all keep their prose defaults. Footnote markers work too<sup>1</sup>, as do chemical formulas like H<sub>2</sub>O.</p>
+                    <p>Lorem ipsum dolor sit amet, consectetuer adipiscing elit. Headings, paragraphs and inline elements like <a href="#richtext">links</a>, <strong>strong</strong>, <em>emphasis</em> and <code>code</code> all keep their prose defaults. Footnote markers work too<sup>1</sup>, as do chemical formulas like H<sub>2</sub>O.</p>
                     <h2>Heading level 2</h2>
                     <p>Sed diam nonummy nibh euismod tincidunt ut laoreet dolore magna aliquam erat volutpat.</p>
                     <blockquote>A blockquote picks up a surface background and a leading border.</blockquote>
@@ -1860,7 +1828,7 @@ sass --watch src/main.scss dist/main.css</pre>
             </div>
             <h3 class="title is-level-3 mb-4">Anchor <code class="is-size-5">&lt;a href&gt;</code> &amp; <code class="is-size-5">&lt;input type&gt;</code> Buttons</h3>
             <div class="rows-leading mb-6">
-                <a class="button has-grow-1-mobile">Anchor Button</a>
+                <a class="button has-grow-1-mobile" href="#buttons">Anchor Button</a>
                 <input type="button" class="button is-info has-grow-1-mobile" value="Input Type Button" />
                 <input type="submit" class="button is-primary has-grow-1-mobile" value="Input Type Submit" />
                 <input type="reset" class="button is-secondary has-grow-1-mobile" value="Input Type Reset" />
@@ -1914,6 +1882,19 @@ sass --watch src/main.scss dist/main.css</pre>
                 <button class="button is-outlined is-pill is-bright">Bright Button</button>
                 <button class="button is-outlined is-pill is-dim">Dim Button</button>
             </div>
+            <h3 class="title is-level-3 mb-4">Ghost Buttons</h3>
+            <div class="rows-stretched mb-6">
+                <button class="button is-ghost">Default Button</button>
+                <button class="button is-ghost is-primary">Primary Button</button>
+                <button class="button is-ghost is-secondary">Secondary Button</button>
+                <button class="button is-ghost is-link">Link Button</button>
+                <button class="button is-ghost is-info">Info Button</button>
+                <button class="button is-ghost is-success">Success Button</button>
+                <button class="button is-ghost is-warning">Warning Button</button>
+                <button class="button is-ghost is-danger">Danger Button</button>
+                <button class="button is-ghost is-bright">Bright Button</button>
+                <button class="button is-ghost is-dim">Dim Button</button>
+            </div>
             <h3 class="title is-level-3 mb-4">Disabled Buttons</h3>
             <div class="rows-stretched mb-6">
                 <button disabled="disabled" class="button is-primary">Primary Button</button>
@@ -1939,8 +1920,8 @@ sass --watch src/main.scss dist/main.css</pre>
                 <button class="button is-pill is-danger has-icon-trailing">Delete All <span class="icon"><i class="icon-trash-2"></i></span></button>
                 <button class="button is-pill is-bright has-icon-trailing"><span class="icon"><i class="icon-fingerprint-pattern"></i></span> Unlock <span class="icon"><i class="icon-fingerprint-pattern"></i></span></button>
                 <button class="button is-pill is-dim"><span class="icon"><i class="icon-lamp-desk"></i></span> Switch Light</button>
-                <button class="button is-primary is-icon-only"><span class="icon"><i class="icon-fingerprint-pattern"></i></span></button>
-                <button class="button is-pill is-primary is-icon-only"><span class="icon"><i class="icon-fingerprint-pattern"></i></span></button>
+                <button class="button is-primary is-icon-only" aria-label="Unlock"><span class="icon"><i class="icon-fingerprint-pattern"></i></span></button>
+                <button class="button is-pill is-primary is-icon-only" aria-label="Unlock"><span class="icon"><i class="icon-fingerprint-pattern"></i></span></button>
             </div>
             <h3 class="title is-level-3 mb-4">Button States &amp; Toggle Button Examples</h3>
             <div class="rows-stretched mb-6">
@@ -1959,9 +1940,9 @@ sass --watch src/main.scss dist/main.css</pre>
                 <button class="button">Default Button – for comparison</button>
                 <button class="button is-ghost">Ghost Button – transparent, link like</button>
                 <button class="button is-static">Static Button – muted, non-interactable</button>
-                <div class="row-stretched has-align-items-center has-gap-3">
+                <div class="rows-stretched has-align-items-center has-gap-3">
                     <button class="button is-primary is-loading">Loading Button</button>
-                    <div class="has-grow-0 is-unselectable"><span class="has-no-linebreak"><span class="icon is-glyph"><i class="icon-arrow-big-left"></i></span> Loading Button – add and remove <code>.is-loading</code> around your request</span></div>
+                    <div class="has-grow-0 is-unselectable"><span class="has-no-linebreak"><span class="icon is-glyph"><i class="icon-arrow-big-left"></i></span> Loading Button</span> – add and remove <code>.is-loading</code> around your request</div>
                 </div>
             </div>
             <div class="mb-6">
@@ -2582,7 +2563,7 @@ sass --watch src/main.scss dist/main.css</pre>
             </div>
 
             <p class="mt-7 mb-4"><strong>Align self</strong> overrides the cross-axis alignment for individual items (not in general for the whole container) with <code class="is-size-3">.has-align-self-[value]</code></p>
-            <div class="row-leading has-align-items-stretch" style="min-height: 8rem">
+            <div class="rows-leading has-align-items-stretch" style="min-height: 8rem">
                 <div class="box is-primary is-family-mono px-3 py-1 has-align-self-auto is-aligned-centered">.has-align-self-auto</div>
                 <div class="box is-info is-family-mono px-3 py-1 has-align-self-flex-start is-aligned-centered">.has-align-self-flex-start</div>
                 <div class="box is-primary is-family-mono px-3 py-1 has-align-self-flex-end is-aligned-centered">.has-align-self-flex-end</div>
@@ -3252,7 +3233,7 @@ sass --watch src/main.scss dist/main.css</pre>
 
         <section class="mt-7" id="utilities">
             <h2 class="title is-level-2 add-to-toc">Layout Utilities</h2>
-            <p class="block">Single-purpose helper classes for radius, border, display, visibility, overflow, position and pointer interaction. All of them are <code class="is-size-3">!important</code> so they win against component styles – with the one exception noted under Shorthand Layout Classes above.</p>
+            <p class="block">Single-purpose helper classes for radius, border, display, visibility, overflow, position and pointer interaction. Nearly all of them are <code class="is-size-3">!important</code> so they win against component styles – with the one exception noted under Shorthand Layout Classes above.</p>
 
             <h3 class="title is-level-3 mb-4 mt-6">Borders &amp; Radius</h3>
             <p class="mb-4"><strong>Corner radius</strong> with <code class="is-size-3">.has-radius-[value]</code></p>
@@ -3365,6 +3346,9 @@ sass --watch src/main.scss dist/main.css</pre>
                     </div>
                 </div>
             </div>
+
+            <p class="mb-2"><strong>Skip link</strong> – <code class="is-size-3">.skip-link</code> takes keyboard users past the navigation. Make it the first element in the <code class="is-size-3">&lt;body&gt;</code>; it stays out of sight until it has the focus. To see the one of this page, reload it and press <kbd>Tab</kbd>.</p>
+            <pre class="mb-6"><code>&lt;a class="skip-link" href="#content"&gt;Skip to content&lt;/a&gt;</code></pre>
 
             <p class="mb-2"><strong>Responsive variants</strong> – every display class plus <code class="is-size-3">.is-hidden</code> and <code class="is-size-3">.is-invisible</code> take a <code class="is-size-3">-sm</code>, <code class="is-size-3">-md</code>, <code class="is-size-3">-lg</code> or <code class="is-size-3">-xl</code> suffix.</p>
             <p class="mb-4 halfblock">The suffix means <em>from that breakpoint up</em>, so there is no hide-on-mobile-only class – you invert instead: <code class="is-size-3">.is-hidden</code> plus <code class="is-size-3">.is-block-sm</code>. Resize the window; the readout below is built from nothing but these classes.</p>
@@ -3728,82 +3712,84 @@ sass --watch src/main.scss dist/main.css</pre>
             </div>
 
             <h3 class="title is-level-3 mb-4 mt-6">Row and Cell Coloring – <code class="is-size-3">tr.is-[color]</code> / <code class="is-size-3">td.is-[color]</code></h3>
-            <table class="table is-fullwidth">
-                <thead>
-                    <tr>
-                        <th>Name</th>
-                        <th>Role</th>
-                        <th>Status</th>
-                        <th>Score</th>
-                        <th>Notes</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td>Alice</td>
-                        <td>Designer</td>
-                        <td>Active</td>
-                        <td>92</td>
-                        <td>Regular row</td>
-                    </tr>
-                    <tr class="is-secondary">
-                        <td>Bob</td>
-                        <td>Engineer</td>
-                        <td>Active</td>
-                        <td>87</td>
-                        <td><code>tr.is-secondary</code></td>
-                    </tr>
-                    <tr>
-                        <td>Bob</td>
-                        <td>Engineer</td>
-                        <td>Active</td>
-                        <td>87</td>
-                        <td>Regular row</td>
-                    </tr>
-                    <tr>
-                        <td>Carol</td>
-                        <td class="is-success">Manager</td>
-                        <td>Active</td>
-                        <td class="is-warning">61</td>
-                        <td>Row with <code>td.is-success</code> and <code>td.is-warning</code> cells</td>
-                    </tr>
-                    <tr>
-                        <td>Bob</td>
-                        <td>Engineer</td>
-                        <td>Active</td>
-                        <td>87</td>
-                        <td>Regular row</td>
-                    </tr>
-                    <tr class="is-selected">
-                        <td>Dave</td>
-                        <td>QA</td>
-                        <td>Away</td>
-                        <td>75</td>
-                        <td><code>tr.is-selected</code></td>
-                    </tr>
-                    <tr>
-                        <td>Bob</td>
-                        <td>Engineer</td>
-                        <td>Active</td>
-                        <td>87</td>
-                        <td>Regular row</td>
-                    </tr>
-                    <tr class="is-danger">
-                        <td>Eve</td>
-                        <td>DevOps</td>
-                        <td>Inactive</td>
-                        <td>48</td>
-                        <td><code>tr.is-danger</code></td>
-                    </tr>
-                    <tr>
-                        <td>Bob</td>
-                        <td>Engineer</td>
-                        <td>Active</td>
-                        <td>87</td>
-                        <td>Regular row</td>
-                    </tr>
-                </tbody>
-            </table>
+            <div class="table-container" tabindex="0" role="region" aria-label="Colored rows and cells">
+                <table class="table is-fullwidth">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Role</th>
+                            <th>Status</th>
+                            <th>Score</th>
+                            <th>Notes</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Alice</td>
+                            <td>Designer</td>
+                            <td>Active</td>
+                            <td>92</td>
+                            <td>Regular row</td>
+                        </tr>
+                        <tr class="is-secondary">
+                            <td>Bob</td>
+                            <td>Engineer</td>
+                            <td>Active</td>
+                            <td>87</td>
+                            <td><code>tr.is-secondary</code></td>
+                        </tr>
+                        <tr>
+                            <td>Bob</td>
+                            <td>Engineer</td>
+                            <td>Active</td>
+                            <td>87</td>
+                            <td>Regular row</td>
+                        </tr>
+                        <tr>
+                            <td>Carol</td>
+                            <td class="is-success">Manager</td>
+                            <td>Active</td>
+                            <td class="is-warning">61</td>
+                            <td>Row with <code>td.is-success</code> and <code>td.is-warning</code> cells</td>
+                        </tr>
+                        <tr>
+                            <td>Bob</td>
+                            <td>Engineer</td>
+                            <td>Active</td>
+                            <td>87</td>
+                            <td>Regular row</td>
+                        </tr>
+                        <tr class="is-selected">
+                            <td>Dave</td>
+                            <td>QA</td>
+                            <td>Away</td>
+                            <td>75</td>
+                            <td><code>tr.is-selected</code></td>
+                        </tr>
+                        <tr>
+                            <td>Bob</td>
+                            <td>Engineer</td>
+                            <td>Active</td>
+                            <td>87</td>
+                            <td>Regular row</td>
+                        </tr>
+                        <tr class="is-danger">
+                            <td>Eve</td>
+                            <td>DevOps</td>
+                            <td>Inactive</td>
+                            <td>48</td>
+                            <td><code>tr.is-danger</code></td>
+                        </tr>
+                        <tr>
+                            <td>Bob</td>
+                            <td>Engineer</td>
+                            <td>Active</td>
+                            <td>87</td>
+                            <td>Regular row</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
 
             <h3 class="title is-level-3 mb-4 mt-6">Cell Modifier – <code class="is-size-3">td.is-vcentered</code></h3>
             <table class="table has-border">
@@ -3820,7 +3806,7 @@ sass --watch src/main.scss dist/main.css</pre>
             </table>
 
             <h3 class="title is-level-3 mb-4 mt-6"><code class="is-size-3">.table-container</code> – Horizontal Scroll Wrapper</h3>
-            <div class="table-container">
+            <div class="table-container" tabindex="0" role="region" aria-label="Wide table">
                 <table class="table mb-4">
                     <thead>
                         <tr>
@@ -3997,109 +3983,124 @@ sass --watch src/main.scss dist/main.css</pre>
         <section class="mt-7" id="dropdown">
             <h2 class="title is-level-2 add-to-toc">Dropdowns</h2>
             <p class="halfblock">A dropdown pairs a <code>.dropdown-trigger</code> with a <code>.dropdown-menu</code>.</p>
-            <p class="halfblock">Nuvio uses the modern Popover API to implement this without Javascript. Put <code>popover</code> on the menu and point the trigger’s <code>popovertarget</code> at it. Opening, closing, click-outside dismissal, <kbd>Esc</kbd>, top-layer stacking and the trigger’s expanded state are all handled by the browser. Nuvio anchors the menu under its trigger or flips it above when there is no room below.</p>
-            <p class="block">Items work as <code>&lt;a&gt;</code> or <code>&lt;button&gt;</code> – both are first-class selectors and render identically, so use a <code>&lt;button&gt;</code> whenever the item triggers an action rather than navigating. A bare <code>&lt;div class="dropdown-item"&gt;</code> stays a static label.</p>
+            <p class="halfblock">Nuvio uses the modern Popover API to implement this without Javascript. Put <code>popover</code> on the menu and point the trigger’s <code>popovertarget</code> at it. Opening, closing, click-outside dismissal, <kbd>Esc</kbd>, top-layer stacking and the trigger’s expanded state are all handled by the browser. Nuvio anchors the menu under its trigger and flips it upward or sideways when there is no room.</p>
+            <p class="block">Items work as <code>&lt;a&gt;</code> or <code>&lt;button&gt;</code> – both are first-class selectors and render identically, so use a <code>&lt;button&gt;</code> whenever the item triggers an action rather than navigating. A bare <code>&lt;div class="dropdown-item"&gt;</code> stays a static label. The menu needs no <code>role="menu"</code>: that promises arrow-key navigation, which takes a script.</p>
             <p class="mb-3"><strong>Click/Tap to open</strong></p>
             <div class="rows-leading">
                 <div class="dropdown">
                     <div class="dropdown-trigger">
-                        <button class="button is-primary" popovertarget="popover-menu1" aria-haspopup="true">
+                        <button class="button is-primary" popovertarget="popover-menu1">
                             <span>Click to open</span>
                             <span class="icon yc-down2 ml-1"><i class="icon-chevron-down"></i></span>
                         </button>
                     </div>
-                    <div class="dropdown-menu" id="popover-menu1" popover role="menu">
+                    <div class="dropdown-menu" id="popover-menu1" popover>
                         <div class="dropdown-content">
-                            <a class="dropdown-item">Overview</a>
-                            <a class="dropdown-item">Modifiers</a>
-                            <a class="dropdown-item">Grid</a>
+                            <a class="dropdown-item" href="#dropdown">Overview</a>
+                            <a class="dropdown-item" href="#dropdown">Modifiers</a>
+                            <a class="dropdown-item" href="#dropdown">Grid</a>
                             <hr class="dropdown-divider" />
-                            <a class="dropdown-item">More</a>
+                            <a class="dropdown-item" href="#dropdown">More</a>
                         </div>
                     </div>
                 </div>
                 <div class="dropdown is-right">
                     <div class="dropdown-trigger">
-                        <button class="button" popovertarget="popover-menu2" aria-haspopup="true">
+                        <button class="button" popovertarget="popover-menu2">
                             <span>Menu right aligned to trigger</span>
                             <span class="icon yc-down2 ml-1"><i class="icon-chevron-down"></i></span>
                         </button>
                     </div>
-                    <div class="dropdown-menu" id="popover-menu2" popover role="menu">
+                    <div class="dropdown-menu" id="popover-menu2" popover>
                         <div class="dropdown-content">
-                            <a class="dropdown-item">Overview</a>
-                            <a class="dropdown-item">Modifiers</a>
-                            <a class="dropdown-item">Grid</a>
+                            <a class="dropdown-item" href="#dropdown">Overview</a>
+                            <a class="dropdown-item" href="#dropdown">Modifiers</a>
+                            <a class="dropdown-item" href="#dropdown">Grid</a>
                         </div>
                     </div>
                 </div>
                 <div class="dropdown is-up">
                     <div class="dropdown-trigger">
-                        <button class="button" popovertarget="popover-menu3" aria-haspopup="true">
+                        <button class="button" popovertarget="popover-menu3">
                             <span>Opens upward</span>
                             <span class="icon yc-down2 ml-1"><i class="icon-chevron-up"></i></span>
                         </button>
                     </div>
-                    <div class="dropdown-menu" id="popover-menu3" popover role="menu">
+                    <div class="dropdown-menu" id="popover-menu3" popover>
                         <div class="dropdown-content">
-                            <a class="dropdown-item">Overview</a>
-                            <a class="dropdown-item">Modifiers</a>
-                            <a class="dropdown-item">Grid</a>
+                            <a class="dropdown-item" href="#dropdown">Overview</a>
+                            <a class="dropdown-item" href="#dropdown">Modifiers</a>
+                            <a class="dropdown-item" href="#dropdown">Grid</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="dropdown is-right is-up">
+                    <div class="dropdown-trigger">
+                        <button class="button" popovertarget="popover-menu4">
+                            <span>Upward and right aligned</span>
+                            <span class="icon yc-down2 ml-1"><i class="icon-chevron-up"></i></span>
+                        </button>
+                    </div>
+                    <div class="dropdown-menu" id="popover-menu4" popover>
+                        <div class="dropdown-content">
+                            <a class="dropdown-item" href="#dropdown">Overview</a>
+                            <a class="dropdown-item" href="#dropdown">Modifiers</a>
+                            <a class="dropdown-item" href="#dropdown">Grid</a>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <p class="mb-3 mt-5"><strong>Hover variant</strong> – <code>.is-hover</code></p>
+            <p class="mb-3 mt-5"><strong>Hover variant</strong> – <code>.is-hover</code> also opens on a tap and on keyboard focus, but <kbd>Esc</kbd> does not close it</p>
             <div class="rows-leading has-gap-5">
                 <div class="dropdown is-hover">
                     <div class="dropdown-trigger">
-                        <button class="button" aria-haspopup="true" aria-controls="dropdown-menu3">
+                        <button class="button" aria-controls="dropdown-menu3">
                             <span>Hover/tap me</span>
                             <span class="icon yc-down2 ml-1"><i class="icon-chevron-down"></i></span>
                         </button>
                     </div>
-                    <div class="dropdown-menu" id="dropdown-menu3" role="menu">
+                    <div class="dropdown-menu" id="dropdown-menu3">
                         <div class="dropdown-content">
-                            <a class="dropdown-item">Overview</a>
-                            <a class="dropdown-item">Modifiers</a>
-                            <a class="dropdown-item">Grid</a>
-                            <a class="dropdown-item">Form</a>
-                            <a class="dropdown-item">Dropdowns</a>
-                            <a class="dropdown-item">Layout</a>
+                            <a class="dropdown-item" href="#dropdown">Overview</a>
+                            <a class="dropdown-item" href="#dropdown">Modifiers</a>
+                            <a class="dropdown-item" href="#dropdown">Grid</a>
+                            <a class="dropdown-item" href="#dropdown">Form</a>
+                            <a class="dropdown-item" href="#dropdown">Dropdowns</a>
+                            <a class="dropdown-item" href="#dropdown">Layout</a>
                             <hr class="dropdown-divider" />
-                            <a class="dropdown-item">More</a>
+                            <a class="dropdown-item" href="#dropdown">More</a>
                         </div>
                     </div>
                 </div>
                 <div class="dropdown is-hover">
                     <div class="dropdown-trigger">
-                        <button class="button is-success" aria-haspopup="true" aria-controls="dropdown-menu2">
+                        <button class="button is-success" aria-controls="dropdown-menu2">
                             <span>Colored trigger</span>
                             <span class="icon ml-1"><i class="icon-palette"></i></span>
                         </button>
                     </div>
-                    <div class="dropdown-menu" id="dropdown-menu2" role="menu">
+                    <div class="dropdown-menu" id="dropdown-menu2">
                         <div class="dropdown-content">
-                            <a class="dropdown-item">Overview</a>
-                            <a class="dropdown-item">Modifiers</a>
-                            <a class="dropdown-item">Grid</a>
-                            <a class="dropdown-item">Form</a>
-                            <a class="dropdown-item is-active">Active</a>
-                            <a class="dropdown-item">Layout</a>
+                            <a class="dropdown-item" href="#dropdown">Overview</a>
+                            <a class="dropdown-item" href="#dropdown">Modifiers</a>
+                            <a class="dropdown-item" href="#dropdown">Grid</a>
+                            <a class="dropdown-item" href="#dropdown">Form</a>
+                            <a class="dropdown-item is-active" href="#dropdown">Active</a>
+                            <a class="dropdown-item" href="#dropdown">Layout</a>
                             <hr class="dropdown-divider" />
-                            <a class="dropdown-item">More</a>
+                            <a class="dropdown-item" href="#dropdown">More</a>
                         </div>
                     </div>
                 </div>
                 <div class="dropdown is-hover">
                     <div class="dropdown-trigger">
-                        <button class="button" aria-haspopup="true" aria-controls="dropdown-menu4">
+                        <button class="button" aria-controls="dropdown-menu4">
                             <span>More than Nav</span>
                             <span class="icon yc-down2 ml-1"><i class="icon-chevron-down"></i></span>
                         </button>
                     </div>
-                    <div class="dropdown-menu" id="dropdown-menu4" role="menu">
+                    <div class="dropdown-menu" id="dropdown-menu4">
                         <div class="dropdown-content">
                             <div class="dropdown-item">
                                 <p>Dropdowns can hold <strong>any type of content</strong>, not just navigation items.</p>
@@ -4108,18 +4109,18 @@ sass --watch src/main.scss dist/main.css</pre>
                             <div class="dropdown-item">
                                 <p>Just use a <code>&lt;div&gt;</code> instead of an anchor.</p>
                             </div>
-                            <a class="dropdown-item">Can also be mixed with anchors</a>
+                            <a class="dropdown-item" href="#dropdown">Can also be mixed with anchors</a>
                         </div>
                     </div>
                 </div>
                 <div class="dropdown is-hover is-right">
                     <div class="dropdown-trigger">
-                        <button class="button" aria-haspopup="true" aria-controls="dropdown-menu5">
+                        <button class="button" aria-controls="dropdown-menu5">
                             <span>Right Aligned</span>
                             <span class="icon yc-down2 ml-1"><i class="icon-chevron-down"></i></span>
                         </button>
                     </div>
-                    <div class="dropdown-menu" id="dropdown-menu5" role="menu">
+                    <div class="dropdown-menu" id="dropdown-menu5">
                         <div class="dropdown-content" style="min-width: 20rem;">
                             <div class="dropdown-item">
                                 <p>Dropdown content can be aligned on the right end of the trigger.</p>
@@ -4132,32 +4133,32 @@ sass --watch src/main.scss dist/main.css</pre>
                 </div>
                 <div class="dropdown is-hover is-up">
                     <div class="dropdown-trigger">
-                        <button class="button" aria-haspopup="true" aria-controls="dropdown-menu6">
+                        <button class="button" aria-controls="dropdown-menu6">
                             <span>Opens upward</span>
                             <span class="icon yc-down2 ml-1"><i class="icon-chevron-down"></i></span>
                         </button>
                     </div>
-                    <div class="dropdown-menu" id="dropdown-menu6" role="menu">
+                    <div class="dropdown-menu" id="dropdown-menu6">
                         <div class="dropdown-content">
-                            <a class="dropdown-item">Overview</a>
-                            <a class="dropdown-item">Modifiers</a>
-                            <a class="dropdown-item">Grid</a>
-                            <a class="dropdown-item">Form</a>
-                            <a class="dropdown-item">Dropdowns</a>
-                            <a class="dropdown-item">Layout</a>
+                            <a class="dropdown-item" href="#dropdown">Overview</a>
+                            <a class="dropdown-item" href="#dropdown">Modifiers</a>
+                            <a class="dropdown-item" href="#dropdown">Grid</a>
+                            <a class="dropdown-item" href="#dropdown">Form</a>
+                            <a class="dropdown-item" href="#dropdown">Dropdowns</a>
+                            <a class="dropdown-item" href="#dropdown">Layout</a>
                             <hr class="dropdown-divider" />
-                            <a class="dropdown-item">More</a>
+                            <a class="dropdown-item" href="#dropdown">More</a>
                         </div>
                     </div>
                 </div>
                 <div class="dropdown is-hover">
                     <div class="dropdown-trigger">
-                        <button class="button" aria-haspopup="true" aria-controls="dropdown-menu7">
+                        <button class="button" aria-controls="dropdown-menu7">
                             <span>Button items</span>
                             <span class="icon yc-down2 ml-1"><i class="icon-chevron-down"></i></span>
                         </button>
                     </div>
-                    <div class="dropdown-menu" id="dropdown-menu7" role="menu">
+                    <div class="dropdown-menu" id="dropdown-menu7">
                         <div class="dropdown-content">
                             <button class="dropdown-item" type="button">Overview</button>
                             <button class="dropdown-item" type="button">Modifiers</button>
@@ -4369,14 +4370,14 @@ sass --watch src/main.scss dist/main.css</pre>
 
             <h4 class="title is-level-5 mb-2 mt-5">In Links</h4>
             <p class="block">
-                Read the <a>documentation <span class="icon is-glyph"><i class="icon-external-link"></i></span></a> or jump to a <a><span class="icon is-glyph"><i class="icon-rss"></i></span> live feed</a>.
+                Read the <a href="#icon">documentation <span class="icon is-glyph"><i class="icon-external-link"></i></span></a> or jump to a <a href="#icon"><span class="icon is-glyph"><i class="icon-rss"></i></span> live feed</a>.
             </p>
 
             <h4 class="title is-level-5 mb-2 mt-5">Keep Icon + Label on One Line</h4>
             <p>Wrap the pair in <code>.has-no-linebreak</code> when you don’t want a line break to split them: Open <span class="has-no-linebreak"><span class="icon is-glyph"><i class="icon-folder"></i></span> Directory</span>, then choose <span class="has-no-linebreak"><span class="icon is-glyph"><i class="icon-log-in"></i></span> Log In</span> to sync your changes.</p>
 
             <h3 class="title is-level-3 mb-4 mt-6">Baseline Nudging</h3>
-            <p class="halfblock">Icon fonts draw their glyphs at slightly different baselines. Nuvio has a framework-wide correction living in the <code class="is-size-3">$text-icon-y-compensation</code> and <code class="is-size-3">$button-icon-y-compensation</code> config knobs <em>at built time</em>.</p>
+            <p class="halfblock">Icon fonts draw their glyphs at slightly different baselines. Nuvio has a framework-wide correction living in the <code class="is-size-3">$text-icon-y-compensation</code> and <code class="is-size-3">$button-icon-y-compensation</code> config knobs <em>at build time</em>.</p>
             <p class="halfblock">In addition to that there are six classes <code class="is-size-3">.yc-up1</code> … <code class="is-size-3">.yc-down3</code> that allow a <em>per-icon</em> correction <em>at use time</em> on top of it, in ±0.5px steps. Look at the examples closely, as this is deliberately very subtle.</p>
             <p class="halfblock">They are implemented as <code class="is-size-3">transform</code>, so they never change the line height or the button height. The same class shifts by a different amount inside a <code class="is-size-3">.button</code> – always tune a button icon against a button, and a text icon against text.</p>
             <div class="row has-gap-4">
@@ -4446,12 +4447,12 @@ sass --watch src/main.scss dist/main.css</pre>
             <p class="halfblock">The Navbar component features a customizable navigation bar that can be placed anywhere in the page flow or fixed at the screen top or bottom.</p>
             <p class="halfblock">It has an optional <code>.navbar-brand</code> for a brand image or text and can have two <code>.navbar-menu</code> children <code>.navbar-start</code> (placed on the leading side of the bar) and <code>.navbar-end</code> (on the trailing side). The menus have <code>.navbar-item</code> entries that can be text, anchors, dropdowns, buttons, other form components or basically anything.</p>
             <p class="halfblock">The menus collapse below the <code>sm</code> breakpoint (configurable), rendering a burger button that on tap shows all <code>.navbar-item</code> entries in rows.</p>
-            <p class="block">A <code>.navbar-item.is-dropdown</code> holds a submenu. With <code>.is-hover</code>, on mouse controlled devices, it opens on hover instead of on click.</p>
+            <p class="block">A <code>.navbar-item.is-dropdown</code> holds a submenu. It opens on click when the trigger is a <code>&lt;button&gt;</code> with <code>popovertarget</code> and the submenu a <code>popover</code>. With <code>.is-hover</code> it opens on hover instead, and on a tap or keyboard focus. In the collapsed menu, submenus are always unfolded.</p>
 
             <h3 class="title is-level-3 mb-4 mt-6">Default Full-Width Bar</h3>
             <nav class="navbar" role="navigation" aria-label="main navigation" style="margin-inline: calc(50% - 50vw); width: 100vw;">
                 <div class="navbar-brand ml-4">
-                    <a class="navbar-item is-fullwidth-mobile">
+                    <a class="navbar-item is-fullwidth-mobile" href="#navbar" aria-label="nuvio">
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 280">
                             <path fill="#016bee" d="M275.3 238.6c4.3-11.4 11.2-27.1 14-38.5-3.5-4.7-28-53.7-32.6-62.8-10.6-21.2-22-42-32.5-63.3-5.2-10.2-27.5-56.7-33-62-1.6-1.5-5.8-2.6-11-3.3h-73.6A24 24 0 0 0 86.4 24c-27.6 69.5-47 145.3-71 216.5-3.7 11.3-8.5 25-11.4 36.5 12 0 75.1.7 81.1-.2 21.5-3.3 23-27.9 30.3-51 12.9-41.2 23.7-84 36.3-125.7l83 150.6c10.7 19.4 11.6 23.6 14.9 24.4h12.7c.4-6.4 10.3-29.5 13-36.6" />
                             <path fill="#00abf3" d="M288.7 200c-2.6 10.3-26.8 69.5-27 75.2H349c13.2-5.4 15.4-18.2 19.8-30.5 23.2-65.9 63.6-179 113.9-229.2C485.4 12.7 494 5.3 496 2.6L380.3 12C364.8 15 361.6 22.2 347 56c-9.6 22.4-20.2 50.3-29.7 71.3-5.6 12.4-26 68-28.6 72.8" />
@@ -4465,25 +4466,87 @@ sass --watch src/main.scss dist/main.css</pre>
                 </div>
                 <div class="navbar-menu" id="navbar-menu-1" popover>
                     <div class="navbar-start">
-                        <a class="navbar-item">Home</a>
-                        <a class="navbar-item">Documentation</a>
+                        <a class="navbar-item" href="#navbar">Home</a>
+                        <a class="navbar-item" href="#navbar">Documentation</a>
                         <div class="navbar-item is-dropdown is-hover">
-                            <a class="navbar-link">More</a>
+                            <a class="navbar-link" href="#navbar">More</a>
                             <div class="navbar-dropdown">
-                                <a class="navbar-item">About</a>
-                                <a class="navbar-item is-selected">Jobs</a>
-                                <a class="navbar-item">Contact</a>
+                                <a class="navbar-item" href="#navbar">About</a>
+                                <a class="navbar-item" href="#navbar">Jobs</a>
+                                <a class="navbar-item" href="#navbar">Contact</a>
                                 <hr class="navbar-divider">
-                                <a class="navbar-item">Report an issue</a>
+                                <a class="navbar-item" href="#navbar">Report an issue</a>
                             </div>
                         </div>
                     </div>
                     <div class="navbar-end">
                         <div class="navbar-item">
-                            <a class="button is-primary"><strong>Sign up</strong></a>
+                            <a class="button is-primary" href="#navbar"><strong>Sign up</strong></a>
                         </div>
                         <div class="navbar-item mr-5">
-                            <a class="button">Log in</a>
+                            <a class="button" href="#navbar">Log in</a>
+                        </div>
+                    </div>
+                </div>
+            </nav>
+
+            <h3 class="title is-level-3 mb-4 mt-6">Click-to-Open Submenu</h3>
+            <nav class="navbar" aria-label="navigation with click-to-open submenus">
+                <div class="navbar-brand ms-5">
+                    <a class="navbar-item" href="#navbar"><strong>Click Bar</strong></a>
+                    <button type="button" class="navbar-burger" aria-label="menu" aria-controls="navbar-menu-7" popovertarget="navbar-menu-7">
+                        <span aria-hidden="true"></span>
+                        <span aria-hidden="true"></span>
+                        <span aria-hidden="true"></span>
+                    </button>
+                </div>
+                <div class="navbar-menu" id="navbar-menu-7" popover>
+                    <div class="navbar-start">
+                        <a class="navbar-item" href="#navbar">Home</a>
+                        <div class="navbar-item is-dropdown">
+                            <button type="button" class="navbar-link" popovertarget="navbar-submenu-1">More</button>
+                            <div class="navbar-dropdown" id="navbar-submenu-1" popover>
+                                <a class="navbar-item" href="#navbar">About</a>
+                                <a class="navbar-item" href="#navbar">Jobs</a>
+                                <a class="navbar-item" href="#navbar">Contact</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="navbar-end">
+                        <div class="navbar-item is-dropdown is-right">
+                            <button type="button" class="navbar-link" popovertarget="navbar-submenu-2">Account</button>
+                            <div class="navbar-dropdown" id="navbar-submenu-2" popover>
+                                <a class="navbar-item" href="#navbar">Profile</a>
+                                <a class="navbar-item" href="#navbar">Settings</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </nav>
+
+            <h3 class="title is-level-3 mb-4 mt-6">Current Page</h3>
+            <p class="halfblock"><code class="is-size-3">aria-current="page"</code> marks the link to the page the visitor is on, for screen readers and with a line in the text color of the bar. The class <code class="is-size-3">.is-active</code> only draws the line, for example on the trigger of a submenu that holds the current page. Items in <code class="is-size-3">.navbar-brand</code> go without.</p>
+            <nav class="navbar" aria-label="navigation with a current page">
+                <div class="navbar-brand ms-5">
+                    <a class="navbar-item" href="#navbar"><strong>Current Page</strong></a>
+                    <button type="button" class="navbar-burger" aria-label="menu" aria-controls="navbar-menu-9" popovertarget="navbar-menu-9">
+                        <span aria-hidden="true"></span>
+                        <span aria-hidden="true"></span>
+                        <span aria-hidden="true"></span>
+                    </button>
+                </div>
+                <div class="navbar-menu" id="navbar-menu-9" popover>
+                    <div class="navbar-start">
+                        <a class="navbar-item" href="#navbar">Home</a>
+                        <a class="navbar-item" href="#navbar" aria-current="page">Documentation</a>
+                        <a class="navbar-item" href="#navbar">Pricing</a>
+                        <div class="navbar-item is-dropdown">
+                            <button type="button" class="navbar-link is-active" popovertarget="navbar-submenu-3">.is-active</button>
+                            <div class="navbar-dropdown" id="navbar-submenu-3" popover>
+                                <a class="navbar-item" href="#navbar">About</a>
+                                <a class="navbar-item" href="#navbar" aria-current="page">Jobs</a>
+                                <a class="navbar-item" href="#navbar">Contact</a>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -4501,7 +4564,7 @@ sass --watch src/main.scss dist/main.css</pre>
             <nav class="navbar" role="navigation" aria-label="main navigation" style="margin-inline: calc(50% - 50vw); width: 100vw;">
                 <div class="container">
                     <div class="navbar-brand">
-                        <a class="navbar-item is-fullwidth-mobile">
+                        <a class="navbar-item is-fullwidth-mobile" href="#navbar" aria-label="nuvio">
                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 280">
                                 <path fill="#016bee" d="M275.3 238.6c4.3-11.4 11.2-27.1 14-38.5-3.5-4.7-28-53.7-32.6-62.8-10.6-21.2-22-42-32.5-63.3-5.2-10.2-27.5-56.7-33-62-1.6-1.5-5.8-2.6-11-3.3h-73.6A24 24 0 0 0 86.4 24c-27.6 69.5-47 145.3-71 216.5-3.7 11.3-8.5 25-11.4 36.5 12 0 75.1.7 81.1-.2 21.5-3.3 23-27.9 30.3-51 12.9-41.2 23.7-84 36.3-125.7l83 150.6c10.7 19.4 11.6 23.6 14.9 24.4h12.7c.4-6.4 10.3-29.5 13-36.6" />
                                 <path fill="#00abf3" d="M288.7 200c-2.6 10.3-26.8 69.5-27 75.2H349c13.2-5.4 15.4-18.2 19.8-30.5 23.2-65.9 63.6-179 113.9-229.2C485.4 12.7 494 5.3 496 2.6L380.3 12C364.8 15 361.6 22.2 347 56c-9.6 22.4-20.2 50.3-29.7 71.3-5.6 12.4-26 68-28.6 72.8" />
@@ -4515,25 +4578,25 @@ sass --watch src/main.scss dist/main.css</pre>
                     </div>
                     <div class="navbar-menu" id="navbar-menu-2" popover>
                         <div class="navbar-start">
-                            <a class="navbar-item">Home</a>
-                            <a class="navbar-item">Documentation</a>
+                            <a class="navbar-item" href="#navbar">Home</a>
+                            <a class="navbar-item" href="#navbar">Documentation</a>
                             <div class="navbar-item is-dropdown is-hover">
-                                <a class="navbar-link">More</a>
+                                <a class="navbar-link" href="#navbar">More</a>
                                 <div class="navbar-dropdown">
-                                    <a class="navbar-item">About</a>
-                                    <a class="navbar-item is-selected">Jobs</a>
-                                    <a class="navbar-item">Contact</a>
+                                    <a class="navbar-item" href="#navbar">About</a>
+                                    <a class="navbar-item" href="#navbar">Jobs</a>
+                                    <a class="navbar-item" href="#navbar">Contact</a>
                                     <hr class="navbar-divider">
-                                    <a class="navbar-item">Report an issue</a>
+                                    <a class="navbar-item" href="#navbar">Report an issue</a>
                                 </div>
                             </div>
                         </div>
                         <div class="navbar-end">
                             <div class="navbar-item">
-                                <a class="button is-primary"><strong>Sign up</strong></a>
+                                <a class="button is-primary" href="#navbar"><strong>Sign up</strong></a>
                             </div>
                             <div class="navbar-item">
-                                <a class="button">Log in</a>
+                                <a class="button" href="#navbar">Log in</a>
                             </div>
                         </div>
                     </div>
@@ -4541,11 +4604,11 @@ sass --watch src/main.scss dist/main.css</pre>
             </nav>
 
             <h3 class="title is-level-3 mb-4 mt-6">Brand Coloring</h3>
-            <p>CSS variables set the color scheme for light and dark mode.</p>
+            <p>Three CSS variables color the bar. Written with <code>light-dark()</code>, they follow the theme, whether the system or the switch in the corner sets it.</p>
             <nav class="navbar navbar-color-example1 mt-4" role="navigation" aria-label="main navigation" style="margin-inline: calc(50% - 50vw); width: 100vw;">
                 <div class="container">
                     <div class="navbar-brand">
-                        <a class="navbar-item is-fullwidth-mobile">
+                        <a class="navbar-item is-fullwidth-mobile" href="#navbar" aria-label="nuvio">
                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 280">
                                 <path fill="#016bee" d="M275.3 238.6c4.3-11.4 11.2-27.1 14-38.5-3.5-4.7-28-53.7-32.6-62.8-10.6-21.2-22-42-32.5-63.3-5.2-10.2-27.5-56.7-33-62-1.6-1.5-5.8-2.6-11-3.3h-73.6A24 24 0 0 0 86.4 24c-27.6 69.5-47 145.3-71 216.5-3.7 11.3-8.5 25-11.4 36.5 12 0 75.1.7 81.1-.2 21.5-3.3 23-27.9 30.3-51 12.9-41.2 23.7-84 36.3-125.7l83 150.6c10.7 19.4 11.6 23.6 14.9 24.4h12.7c.4-6.4 10.3-29.5 13-36.6" />
                                 <path fill="#00abf3" d="M288.7 200c-2.6 10.3-26.8 69.5-27 75.2H349c13.2-5.4 15.4-18.2 19.8-30.5 23.2-65.9 63.6-179 113.9-229.2C485.4 12.7 494 5.3 496 2.6L380.3 12C364.8 15 361.6 22.2 347 56c-9.6 22.4-20.2 50.3-29.7 71.3-5.6 12.4-26 68-28.6 72.8" />
@@ -4559,25 +4622,25 @@ sass --watch src/main.scss dist/main.css</pre>
                     </div>
                     <div class="navbar-menu" id="navbar-menu-3" popover>
                         <div class="navbar-start">
-                            <a class="navbar-item">Home</a>
-                            <a class="navbar-item">Documentation</a>
+                            <a class="navbar-item" href="#navbar" aria-current="page">Home</a>
+                            <a class="navbar-item" href="#navbar">Documentation</a>
                             <div class="navbar-item is-dropdown is-hover">
-                                <a class="navbar-link">More</a>
+                                <a class="navbar-link" href="#navbar">More</a>
                                 <div class="navbar-dropdown">
-                                    <a class="navbar-item">About</a>
-                                    <a class="navbar-item is-selected">Jobs</a>
-                                    <a class="navbar-item">Contact</a>
+                                    <a class="navbar-item" href="#navbar">About</a>
+                                    <a class="navbar-item" href="#navbar">Jobs</a>
+                                    <a class="navbar-item" href="#navbar">Contact</a>
                                     <hr class="navbar-divider">
-                                    <a class="navbar-item">Report an issue</a>
+                                    <a class="navbar-item" href="#navbar">Report an issue</a>
                                 </div>
                             </div>
                         </div>
                         <div class="navbar-end">
                             <div class="navbar-item">
-                                <a class="button is-primary"><strong>Sign up</strong></a>
+                                <a class="button is-primary" href="#navbar"><strong>Sign up</strong></a>
                             </div>
                             <div class="navbar-item">
-                                <a class="button">Log in</a>
+                                <a class="button" href="#navbar">Log in</a>
                             </div>
                         </div>
                     </div>
@@ -4591,7 +4654,7 @@ sass --watch src/main.scss dist/main.css</pre>
             <nav class="navbar is-small mt-2" role="navigation" aria-label="main navigation" style="margin-inline: calc(50% - 50vw); width: 100vw;">
                 <div class="container">
                     <div class="navbar-brand">
-                        <a class="navbar-item is-fullwidth-mobile">
+                        <a class="navbar-item is-fullwidth-mobile" href="#navbar" aria-label="nuvio">
                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 280">
                                 <path fill="#016bee" d="M275.3 238.6c4.3-11.4 11.2-27.1 14-38.5-3.5-4.7-28-53.7-32.6-62.8-10.6-21.2-22-42-32.5-63.3-5.2-10.2-27.5-56.7-33-62-1.6-1.5-5.8-2.6-11-3.3h-73.6A24 24 0 0 0 86.4 24c-27.6 69.5-47 145.3-71 216.5-3.7 11.3-8.5 25-11.4 36.5 12 0 75.1.7 81.1-.2 21.5-3.3 23-27.9 30.3-51 12.9-41.2 23.7-84 36.3-125.7l83 150.6c10.7 19.4 11.6 23.6 14.9 24.4h12.7c.4-6.4 10.3-29.5 13-36.6" />
                                 <path fill="#00abf3" d="M288.7 200c-2.6 10.3-26.8 69.5-27 75.2H349c13.2-5.4 15.4-18.2 19.8-30.5 23.2-65.9 63.6-179 113.9-229.2C485.4 12.7 494 5.3 496 2.6L380.3 12C364.8 15 361.6 22.2 347 56c-9.6 22.4-20.2 50.3-29.7 71.3-5.6 12.4-26 68-28.6 72.8" />
@@ -4605,25 +4668,25 @@ sass --watch src/main.scss dist/main.css</pre>
                     </div>
                     <div class="navbar-menu" id="navbar-menu-4" popover>
                         <div class="navbar-start">
-                            <a class="navbar-item">Home</a>
-                            <a class="navbar-item">Documentation</a>
+                            <a class="navbar-item" href="#navbar">Home</a>
+                            <a class="navbar-item" href="#navbar">Documentation</a>
                             <div class="navbar-item is-dropdown is-hover">
-                                <a class="navbar-link">More</a>
+                                <a class="navbar-link" href="#navbar">More</a>
                                 <div class="navbar-dropdown">
-                                    <a class="navbar-item">About</a>
-                                    <a class="navbar-item is-selected">Jobs</a>
-                                    <a class="navbar-item">Contact</a>
+                                    <a class="navbar-item" href="#navbar">About</a>
+                                    <a class="navbar-item" href="#navbar">Jobs</a>
+                                    <a class="navbar-item" href="#navbar">Contact</a>
                                     <hr class="navbar-divider">
-                                    <a class="navbar-item">Report an issue</a>
+                                    <a class="navbar-item" href="#navbar">Report an issue</a>
                                 </div>
                             </div>
                         </div>
                         <div class="navbar-end">
                             <div class="navbar-item">
-                                <a class="button is-primary"><strong>Sign up</strong></a>
+                                <a class="button is-primary" href="#navbar"><strong>Sign up</strong></a>
                             </div>
                             <div class="navbar-item">
-                                <a class="button">Log in</a>
+                                <a class="button" href="#navbar">Log in</a>
                             </div>
                         </div>
                     </div>
@@ -4634,7 +4697,7 @@ sass --watch src/main.scss dist/main.css</pre>
             <nav class="navbar mt-2" role="navigation" aria-label="main navigation" style="margin-inline: calc(50% - 50vw); width: 100vw;">
                 <div class="container">
                     <div class="navbar-brand">
-                        <a class="navbar-item is-fullwidth-mobile">
+                        <a class="navbar-item is-fullwidth-mobile" href="#navbar" aria-label="nuvio">
                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 280">
                                 <path fill="#016bee" d="M275.3 238.6c4.3-11.4 11.2-27.1 14-38.5-3.5-4.7-28-53.7-32.6-62.8-10.6-21.2-22-42-32.5-63.3-5.2-10.2-27.5-56.7-33-62-1.6-1.5-5.8-2.6-11-3.3h-73.6A24 24 0 0 0 86.4 24c-27.6 69.5-47 145.3-71 216.5-3.7 11.3-8.5 25-11.4 36.5 12 0 75.1.7 81.1-.2 21.5-3.3 23-27.9 30.3-51 12.9-41.2 23.7-84 36.3-125.7l83 150.6c10.7 19.4 11.6 23.6 14.9 24.4h12.7c.4-6.4 10.3-29.5 13-36.6" />
                                 <path fill="#00abf3" d="M288.7 200c-2.6 10.3-26.8 69.5-27 75.2H349c13.2-5.4 15.4-18.2 19.8-30.5 23.2-65.9 63.6-179 113.9-229.2C485.4 12.7 494 5.3 496 2.6L380.3 12C364.8 15 361.6 22.2 347 56c-9.6 22.4-20.2 50.3-29.7 71.3-5.6 12.4-26 68-28.6 72.8" />
@@ -4648,25 +4711,25 @@ sass --watch src/main.scss dist/main.css</pre>
                     </div>
                     <div class="navbar-menu" id="navbar-menu-5" popover>
                         <div class="navbar-start">
-                            <a class="navbar-item">Home</a>
-                            <a class="navbar-item">Documentation</a>
+                            <a class="navbar-item" href="#navbar">Home</a>
+                            <a class="navbar-item" href="#navbar">Documentation</a>
                             <div class="navbar-item is-dropdown is-hover">
-                                <a class="navbar-link">More</a>
+                                <a class="navbar-link" href="#navbar">More</a>
                                 <div class="navbar-dropdown">
-                                    <a class="navbar-item">About</a>
-                                    <a class="navbar-item is-selected">Jobs</a>
-                                    <a class="navbar-item">Contact</a>
+                                    <a class="navbar-item" href="#navbar">About</a>
+                                    <a class="navbar-item" href="#navbar">Jobs</a>
+                                    <a class="navbar-item" href="#navbar">Contact</a>
                                     <hr class="navbar-divider">
-                                    <a class="navbar-item">Report an issue</a>
+                                    <a class="navbar-item" href="#navbar">Report an issue</a>
                                 </div>
                             </div>
                         </div>
                         <div class="navbar-end">
                             <div class="navbar-item">
-                                <a class="button is-primary"><strong>Sign up</strong></a>
+                                <a class="button is-primary" href="#navbar"><strong>Sign up</strong></a>
                             </div>
                             <div class="navbar-item">
-                                <a class="button">Log in</a>
+                                <a class="button" href="#navbar">Log in</a>
                             </div>
                         </div>
                     </div>
@@ -4677,7 +4740,7 @@ sass --watch src/main.scss dist/main.css</pre>
             <nav class="navbar mt-2 is-large" role="navigation" aria-label="main navigation" style="margin-inline: calc(50% - 50vw); width: 100vw;">
                 <div class="container">
                     <div class="navbar-brand">
-                        <a class="navbar-item is-fullwidth-mobile">
+                        <a class="navbar-item is-fullwidth-mobile" href="#navbar" aria-label="nuvio">
                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 280">
                                 <path fill="#016bee" d="M275.3 238.6c4.3-11.4 11.2-27.1 14-38.5-3.5-4.7-28-53.7-32.6-62.8-10.6-21.2-22-42-32.5-63.3-5.2-10.2-27.5-56.7-33-62-1.6-1.5-5.8-2.6-11-3.3h-73.6A24 24 0 0 0 86.4 24c-27.6 69.5-47 145.3-71 216.5-3.7 11.3-8.5 25-11.4 36.5 12 0 75.1.7 81.1-.2 21.5-3.3 23-27.9 30.3-51 12.9-41.2 23.7-84 36.3-125.7l83 150.6c10.7 19.4 11.6 23.6 14.9 24.4h12.7c.4-6.4 10.3-29.5 13-36.6" />
                                 <path fill="#00abf3" d="M288.7 200c-2.6 10.3-26.8 69.5-27 75.2H349c13.2-5.4 15.4-18.2 19.8-30.5 23.2-65.9 63.6-179 113.9-229.2C485.4 12.7 494 5.3 496 2.6L380.3 12C364.8 15 361.6 22.2 347 56c-9.6 22.4-20.2 50.3-29.7 71.3-5.6 12.4-26 68-28.6 72.8" />
@@ -4691,25 +4754,25 @@ sass --watch src/main.scss dist/main.css</pre>
                     </div>
                     <div class="navbar-menu" id="navbar-menu-6" popover>
                         <div class="navbar-start">
-                            <a class="navbar-item">Home</a>
-                            <a class="navbar-item">Documentation</a>
+                            <a class="navbar-item" href="#navbar">Home</a>
+                            <a class="navbar-item" href="#navbar">Documentation</a>
                             <div class="navbar-item is-dropdown is-hover">
-                                <a class="navbar-link">More</a>
+                                <a class="navbar-link" href="#navbar">More</a>
                                 <div class="navbar-dropdown">
-                                    <a class="navbar-item">About</a>
-                                    <a class="navbar-item is-selected">Jobs</a>
-                                    <a class="navbar-item">Contact</a>
+                                    <a class="navbar-item" href="#navbar">About</a>
+                                    <a class="navbar-item" href="#navbar">Jobs</a>
+                                    <a class="navbar-item" href="#navbar">Contact</a>
                                     <hr class="navbar-divider">
-                                    <a class="navbar-item">Report an issue</a>
+                                    <a class="navbar-item" href="#navbar">Report an issue</a>
                                 </div>
                             </div>
                         </div>
                         <div class="navbar-end">
                             <div class="navbar-item">
-                                <a class="button is-primary"><strong>Sign up</strong></a>
+                                <a class="button is-primary" href="#navbar"><strong>Sign up</strong></a>
                             </div>
                             <div class="navbar-item">
-                                <a class="button">Log in</a>
+                                <a class="button" href="#navbar">Log in</a>
                             </div>
                         </div>
                     </div>
@@ -4720,7 +4783,7 @@ sass --watch src/main.scss dist/main.css</pre>
             <nav class="navbar mt-2 is-large" role="navigation" aria-label="main navigation" style="margin-inline: calc(50% - 50vw); width: 100vw;">
                 <div class="container">
                     <div class="navbar-brand">
-                        <a class="navbar-item is-flush is-fullwidth-mobile">
+                        <a class="navbar-item is-flush is-fullwidth-mobile" href="#navbar" aria-label="nuvio">
                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 280">
                                 <path fill="#016bee" d="M275.3 238.6c4.3-11.4 11.2-27.1 14-38.5-3.5-4.7-28-53.7-32.6-62.8-10.6-21.2-22-42-32.5-63.3-5.2-10.2-27.5-56.7-33-62-1.6-1.5-5.8-2.6-11-3.3h-73.6A24 24 0 0 0 86.4 24c-27.6 69.5-47 145.3-71 216.5-3.7 11.3-8.5 25-11.4 36.5 12 0 75.1.7 81.1-.2 21.5-3.3 23-27.9 30.3-51 12.9-41.2 23.7-84 36.3-125.7l83 150.6c10.7 19.4 11.6 23.6 14.9 24.4h12.7c.4-6.4 10.3-29.5 13-36.6" />
                                 <path fill="#00abf3" d="M288.7 200c-2.6 10.3-26.8 69.5-27 75.2H349c13.2-5.4 15.4-18.2 19.8-30.5 23.2-65.9 63.6-179 113.9-229.2C485.4 12.7 494 5.3 496 2.6L380.3 12C364.8 15 361.6 22.2 347 56c-9.6 22.4-20.2 50.3-29.7 71.3-5.6 12.4-26 68-28.6 72.8" />
@@ -4734,25 +4797,25 @@ sass --watch src/main.scss dist/main.css</pre>
                     </div>
                     <div class="navbar-menu" id="navbar-menu-10" popover>
                         <div class="navbar-start">
-                            <a class="navbar-item">Home</a>
-                            <a class="navbar-item">Documentation</a>
+                            <a class="navbar-item" href="#navbar">Home</a>
+                            <a class="navbar-item" href="#navbar">Documentation</a>
                             <div class="navbar-item is-dropdown is-hover">
-                                <a class="navbar-link">More</a>
+                                <a class="navbar-link" href="#navbar">More</a>
                                 <div class="navbar-dropdown">
-                                    <a class="navbar-item">About</a>
-                                    <a class="navbar-item is-selected">Jobs</a>
-                                    <a class="navbar-item">Contact</a>
+                                    <a class="navbar-item" href="#navbar">About</a>
+                                    <a class="navbar-item" href="#navbar">Jobs</a>
+                                    <a class="navbar-item" href="#navbar">Contact</a>
                                     <hr class="navbar-divider">
-                                    <a class="navbar-item">Report an issue</a>
+                                    <a class="navbar-item" href="#navbar">Report an issue</a>
                                 </div>
                             </div>
                         </div>
                         <div class="navbar-end">
                             <div class="navbar-item">
-                                <a class="button is-primary"><strong>Sign up</strong></a>
+                                <a class="button is-primary" href="#navbar"><strong>Sign up</strong></a>
                             </div>
                             <div class="navbar-item">
-                                <a class="button">Log in</a>
+                                <a class="button" href="#navbar">Log in</a>
                             </div>
                         </div>
                     </div>
@@ -4766,13 +4829,13 @@ sass --watch src/main.scss dist/main.css</pre>
             <p class="halfblock">Suppresses the hover and focus background on <code class="is-size-3">a.navbar-item</code> – for bars that are pure branding, or where the items already signal state some other way. It leaves <code class="is-size-3">.navbar-link</code> dropdown triggers alone, and applies from the navbar breakpoint up; on mobile the navbar has no item hover background to begin with.</p>
             <nav class="navbar is-hoverless" role="navigation" aria-label="navigation without hover">
                 <div class="navbar-brand ms-5">
-                    <a class="navbar-item"><strong>Hoverless Bar</strong></a>
+                    <a class="navbar-item" href="#navbar"><strong>Hoverless Bar</strong></a>
                 </div>
                 <div class="navbar-menu">
                     <div class="navbar-start">
-                        <a class="navbar-item">Home</a>
-                        <a class="navbar-item">Documentation</a>
-                        <a class="navbar-item">Pricing</a>
+                        <a class="navbar-item" href="#navbar">Home</a>
+                        <a class="navbar-item" href="#navbar">Documentation</a>
+                        <a class="navbar-item" href="#navbar">Pricing</a>
                     </div>
                 </div>
             </nav>
@@ -4792,16 +4855,16 @@ sass --watch src/main.scss dist/main.css</pre>
                     </div>
                     <div class="navbar-menu" id="navbar-menu-8" popover>
                         <div class="navbar-start">
-                            <a class="navbar-item">Home</a>
-                            <a class="navbar-item">Documentation</a>
+                            <a class="navbar-item" href="#navbar">Home</a>
+                            <a class="navbar-item" href="#navbar">Documentation</a>
                             <div class="navbar-item is-dropdown is-hover">
-                                <a class="navbar-link">More</a>
+                                <a class="navbar-link" href="#navbar">More</a>
                                 <div class="navbar-dropdown">
-                                    <a class="navbar-item">About</a>
-                                    <a class="navbar-item is-selected">Jobs</a>
-                                    <a class="navbar-item">Contact</a>
+                                    <a class="navbar-item" href="#navbar">About</a>
+                                    <a class="navbar-item" href="#navbar">Jobs</a>
+                                    <a class="navbar-item" href="#navbar">Contact</a>
                                     <hr class="navbar-divider">
-                                    <a class="navbar-item">Report an issue</a>
+                                    <a class="navbar-item" href="#navbar">Report an issue</a>
                                 </div>
                             </div>
                         </div>
@@ -4810,7 +4873,7 @@ sass --watch src/main.scss dist/main.css</pre>
                                 <div class="field has-addons">
                                     <div class="control">
                                         <div class="select">
-                                            <select>
+                                            <select aria-label="Category">
                                                 <option>All</option>
                                                 <option>Posts</option>
                                                 <option>Users</option>
@@ -4825,14 +4888,14 @@ sass --watch src/main.scss dist/main.css</pre>
                                     </div>
                                 </div>
                             </div>
-                            <a class="navbar-item is-warning">Alerts (3)</a>
+                            <a class="navbar-item has-text-warning" href="#navbar">Alerts (3)</a>
                             <div class="navbar-item is-dropdown is-hover is-right">
-                                <a class="navbar-link">Account</a>
+                                <a class="navbar-link" href="#navbar">Account</a>
                                 <div class="navbar-dropdown">
-                                    <a class="navbar-item">Profile</a>
-                                    <a class="navbar-item">Settings</a>
+                                    <a class="navbar-item" href="#navbar">Profile</a>
+                                    <a class="navbar-item" href="#navbar">Settings</a>
                                     <hr class="navbar-divider">
-                                    <a class="navbar-item is-danger">Sign out</a>
+                                    <a class="navbar-item has-text-danger" href="#navbar">Sign out</a>
                                 </div>
                             </div>
                         </div>
@@ -4876,12 +4939,12 @@ sass --watch src/main.scss dist/main.css</pre>
             <div style="max-width: 50rem;">
                 <div class="field is-horizontal">
                     <div class="field-label is-normal">
-                        <label class="label">Name</label>
+                        <label class="label" for="form-name">Name</label>
                     </div>
                     <div class="field-body">
                         <div class="field">
                             <div class="control has-icons-left">
-                                <input class="input" type="text" placeholder="First name">
+                                <input class="input" id="form-name" aria-label="First name" type="text" placeholder="First name">
                                 <span class="icon is-left"><i class="icon-user"></i></span>
                             </div>
                         </div>
@@ -4894,12 +4957,12 @@ sass --watch src/main.scss dist/main.css</pre>
                 </div>
                 <div class="field is-horizontal">
                     <div class="field-label is-normal">
-                        <label class="label">Email</label>
+                        <label class="label" for="form-email">Email</label>
                     </div>
                     <div class="field-body">
                         <div class="field">
                             <div class="control has-icons-left has-icons-right">
-                                <input class="input is-danger" type="email" value="not-an-email">
+                                <input class="input is-danger" id="form-email" type="email" value="not-an-email">
                                 <span class="icon is-left"><i class="icon-mail"></i></span>
                                 <span class="icon is-right"><i class="icon-alert-circle"></i></span>
                             </div>
@@ -4909,12 +4972,12 @@ sass --watch src/main.scss dist/main.css</pre>
                 </div>
                 <div class="field is-horizontal">
                     <div class="field-label is-normal">
-                        <label class="label">Password</label>
+                        <label class="label" for="form-password">Password</label>
                     </div>
                     <div class="field-body">
                         <div class="field">
                             <div class="control has-icons-left">
-                                <input class="input is-success" type="password" value="••••••••••">
+                                <input class="input is-success" id="form-password" type="password" value="••••••••••">
                                 <span class="icon is-left"><i class="icon-lock"></i></span>
                             </div>
                             <p class="help is-success">Strong password!</p>
@@ -4923,13 +4986,13 @@ sass --watch src/main.scss dist/main.css</pre>
                 </div>
                 <div class="field is-horizontal">
                     <div class="field-label is-normal">
-                        <label class="label">Department</label>
+                        <label class="label" for="form-department">Department</label>
                     </div>
                     <div class="field-body">
                         <div class="field is-narrow">
                             <div class="control">
                                 <div class="select is-fullwidth">
-                                    <select>
+                                    <select id="form-department">
                                         <option>Engineering</option>
                                         <option>Design</option>
                                         <option>Product</option>
@@ -4942,12 +5005,12 @@ sass --watch src/main.scss dist/main.css</pre>
                 </div>
                 <div class="field is-horizontal">
                     <div class="field-label is-normal">
-                        <label class="label">Bio</label>
+                        <label class="label" for="form-bio">Bio</label>
                     </div>
                     <div class="field-body">
                         <div class="field">
                             <div class="control">
-                                <textarea class="textarea" rows="3" placeholder="Tell us about yourself…"></textarea>
+                                <textarea class="textarea" id="form-bio" rows="3" placeholder="Tell us about yourself…"></textarea>
                             </div>
                             <p class="help">Max 500 characters.</p>
                         </div>
@@ -4955,12 +5018,12 @@ sass --watch src/main.scss dist/main.css</pre>
                 </div>
                 <div class="field is-horizontal">
                     <div class="field-label">
-                        <label class="label">Notifications</label>
+                        <span class="label" id="form-notifications">Notifications</span>
                     </div>
                     <div class="field-body">
                         <div class="field">
                             <div class="control">
-                                <div class="col-leading has-gap-2">
+                                <div class="col-leading has-gap-2" role="group" aria-labelledby="form-notifications">
                                     <label class="checkbox"><input type="checkbox" checked> Email digest</label>
                                     <label class="checkbox"><input type="checkbox"> Product updates</label>
                                     <label class="checkbox"><input type="checkbox" checked> Security alerts</label>
@@ -4986,9 +5049,9 @@ sass --watch src/main.scss dist/main.css</pre>
             <p class="mb-2">Basic <code>.field</code> with label, control, and help</p>
             <div style="max-width: 30rem;">
                 <div class="field">
-                    <label class="label">Email address</label>
+                    <label class="label" for="field-email">Email address</label>
                     <div class="control">
-                        <input class="input" type="email" placeholder="you@example.com">
+                        <input class="input" id="field-email" type="email" placeholder="you@example.com">
                     </div>
                     <p class="help">We’ll never share your email with anyone else.</p>
                 </div>
@@ -5005,7 +5068,7 @@ sass --watch src/main.scss dist/main.css</pre>
                     </div>
                     <div class="field m-0">
                         <div class="control has-icons-right">
-                            <input class="input" type="text" value="100">
+                            <input class="input" aria-label="Amount in euros" type="text" value="100">
                             <span class="icon is-right"><i class="icon-euro"></i></span>
                         </div>
                     </div>
@@ -5019,7 +5082,7 @@ sass --watch src/main.scss dist/main.css</pre>
                     <div class="field m-0">
                         <div class="control has-icons-left">
                             <div class="select">
-                                <select>
+                                <select aria-label="Country">
                                     <option>Country</option>
                                     <option>Germany</option>
                                     <option>France</option>
@@ -5041,13 +5104,13 @@ sass --watch src/main.scss dist/main.css</pre>
                     </div>
                     <div class="field m-0">
                         <div class="control is-loading">
-                            <textarea class="textarea" rows="2"></textarea>
+                            <textarea class="textarea" aria-label="Loading example" rows="2"></textarea>
                         </div>
                     </div>
                     <div class="field m-0">
                         <div class="control">
                             <div class="select is-loading">
-                                <select>
+                                <select aria-label="Loading example">
                                     <option>Select Loading</option>
                                     <option>Select Loading</option>
                                 </select>
@@ -5133,7 +5196,7 @@ sass --watch src/main.scss dist/main.css</pre>
                 <div class="field has-addons">
                     <div class="control">
                         <div class="select">
-                            <select>
+                            <select aria-label="Category">
                                 <option>All</option>
                                 <option>Posts</option>
                                 <option>Users</option>
@@ -5149,12 +5212,12 @@ sass --watch src/main.scss dist/main.css</pre>
                 </div>
             </div>
 
-            <p class="mb-2 mt-6">Joined Controls – Fullsize expand single controls with <code>.field .is-expanded</code></p>
+            <p class="mb-2 mt-6">Joined Controls – Fullsize expand single controls with <code>.control .is-expanded</code></p>
             <div>
                 <div class="field has-addons">
                     <div class="control">
                         <div class="select">
-                            <select>
+                            <select aria-label="Category">
                                 <option>All</option>
                                 <option>Posts</option>
                                 <option>Users</option>
@@ -5175,7 +5238,7 @@ sass --watch src/main.scss dist/main.css</pre>
                 <div class="field has-addons has-addons-centered mb-3">
                     <div class="control">
                         <div class="select">
-                            <select>
+                            <select aria-label="Category">
                                 <option>All</option>
                                 <option>Posts</option>
                                 <option>Users</option>
@@ -5192,7 +5255,7 @@ sass --watch src/main.scss dist/main.css</pre>
                 <div class="field has-addons has-addons-right">
                     <div class="control">
                         <div class="select">
-                            <select>
+                            <select aria-label="Category">
                                 <option>All</option>
                                 <option>Posts</option>
                                 <option>Users</option>
@@ -5224,12 +5287,12 @@ sass --watch src/main.scss dist/main.css</pre>
             <div>
                 <div class="field is-horizontal">
                     <div class="field-label is-normal">
-                        <label class="label">Name</label>
+                        <label class="label" for="horizontal-name">Name</label>
                     </div>
                     <div class="field-body">
                         <div class="field">
                             <div class="control">
-                                <input class="input" type="text" placeholder="First name">
+                                <input class="input" id="horizontal-name" aria-label="First name" type="text" placeholder="First name">
                             </div>
                         </div>
                         <div class="field">
@@ -5241,13 +5304,13 @@ sass --watch src/main.scss dist/main.css</pre>
                 </div>
                 <div class="field is-horizontal">
                     <div class="field-label is-normal">
-                        <label class="label">Role</label>
+                        <label class="label" for="horizontal-role">Role</label>
                     </div>
                     <div class="field-body">
                         <div class="field">
                             <div class="control">
                                 <div class="select is-fullwidth">
-                                    <select>
+                                    <select id="horizontal-role">
                                         <option>Engineer</option>
                                         <option>Designer</option>
                                         <option>Manager</option>
@@ -5259,7 +5322,7 @@ sass --watch src/main.scss dist/main.css</pre>
                 </div>
                 <div class="field is-horizontal">
                     <div class="field-label">
-                        <label class="label">Newsletter</label>
+                        <span class="label">Newsletter</span>
                     </div>
                     <div class="field-body">
                         <div class="field">
@@ -5276,48 +5339,48 @@ sass --watch src/main.scss dist/main.css</pre>
             <div>
                 <div class="field is-horizontal">
                     <div class="field-label is-small">
-                        <label class="label">.is-small</label>
+                        <label class="label" for="horizontal-small">.is-small</label>
                     </div>
                     <div class="field-body">
                         <div class="field">
                             <div class="control">
-                                <input class="input is-small" type="text" placeholder="Small control">
+                                <input class="input is-small" id="horizontal-small" type="text" placeholder="Small control">
                             </div>
                         </div>
                     </div>
                 </div>
                 <div class="field is-horizontal">
                     <div class="field-label is-normal">
-                        <label class="label">.is-normal</label>
+                        <label class="label" for="horizontal-normal">.is-normal</label>
                     </div>
                     <div class="field-body">
                         <div class="field">
                             <div class="control">
-                                <input class="input" type="text" placeholder="Default control">
+                                <input class="input" id="horizontal-normal" type="text" placeholder="Default control">
                             </div>
                         </div>
                     </div>
                 </div>
                 <div class="field is-horizontal">
                     <div class="field-label is-medium">
-                        <label class="label">.is-medium</label>
+                        <label class="label" for="horizontal-medium">.is-medium</label>
                     </div>
                     <div class="field-body">
                         <div class="field">
                             <div class="control">
-                                <input class="input is-medium" type="text" placeholder="Medium control">
+                                <input class="input is-medium" id="horizontal-medium" type="text" placeholder="Medium control">
                             </div>
                         </div>
                     </div>
                 </div>
                 <div class="field is-horizontal">
                     <div class="field-label is-large">
-                        <label class="label">.is-large</label>
+                        <label class="label" for="horizontal-large">.is-large</label>
                     </div>
                     <div class="field-body">
                         <div class="field">
                             <div class="control">
-                                <input class="input is-large" type="text" placeholder="Large control">
+                                <input class="input is-large" id="horizontal-large" type="text" placeholder="Large control">
                             </div>
                         </div>
                     </div>
@@ -5327,32 +5390,32 @@ sass --watch src/main.scss dist/main.css</pre>
             <p class="mb-2 mt-6">Label, Control and Help Text Formatting</p>
             <div>
                 <div class="field">
-                    <label class="label is-small is-danger">Small Email address</label>
+                    <label class="label is-small is-danger" for="format-small">Small Email address</label>
                     <div class="control">
-                        <input class="input is-small is-danger" type="email" placeholder="you@example.com">
+                        <input class="input is-small is-danger" id="format-small" type="email" placeholder="you@example.com">
                     </div>
-                    <p class="help is-small is-danger">We’ll never share your email with anyone else.</p>
+                    <p class="help is-danger">We’ll never share your email with anyone else.</p>
                 </div>
                 <div class="field mt-5">
-                    <label class="label is-medium">Medium Email address</label>
+                    <label class="label is-medium" for="format-medium">Medium Email address</label>
                     <div class="control">
-                        <input class="input is-medium" type="email" placeholder="you@example.com">
+                        <input class="input is-medium" id="format-medium" type="email" placeholder="you@example.com">
                     </div>
-                    <p class="help is-medium is-success">We’ll never share your email with anyone else.</p>
+                    <p class="help is-success">We’ll never share your email with anyone else.</p>
                 </div>
                 <div class="field mt-5">
-                    <label class="label is-large">Large Email address</label>
+                    <label class="label is-large" for="format-large">Large Email address</label>
                     <div class="control">
-                        <input class="input is-large" type="email" placeholder="you@example.com">
+                        <input class="input is-large" id="format-large" type="email" placeholder="you@example.com">
                     </div>
-                    <p class="help is-large is-info">We’ll never share your email with anyone else.</p>
+                    <p class="help is-info">We’ll never share your email with anyone else.</p>
                 </div>
             </div>
 
             <!-- ── Native Validation ─────────────────────── -->
             <h3 class="title is-level-3 mb-4 mt-7">Native Validation – <code>:user-invalid</code> / <code>:user-valid</code></h3>
 
-            <p class="halfblock">Constraint validation attributes are enough: fill these in, then leave the field. <code>.input</code>, <code>.textarea</code> and <code>.select select</code> pick up the <code>danger</code> border while the value is invalid and the <code>success</code> border once it is valid. Both states only apply after you have interacted with the field, so an untouched required field is never marked as an error.</p>
+            <p class="halfblock">Constraint validation attributes are enough: fill these in, then leave the field. <code>.input</code>, <code>.textarea</code> and <code>.select select</code> pick up the <code>danger</code> border while the value is invalid and, if they are <code>required</code>, the <code>success</code> border once it is valid. Both states only apply after you have interacted with the field, so an untouched required field is never marked as an error.</p>
             <div class="row has-gap-2 mb-3">
                 <div class="col">
                     <div class="field">
@@ -5416,11 +5479,11 @@ sass --watch src/main.scss dist/main.css</pre>
                 </div>
                 <div class="col">
                     <p class="help mb-1"><code>[readonly]</code></p>
-                    <input class="input" type="text" value="Read-only value" readonly>
+                    <input class="input" aria-label="Read-only" type="text" value="Read-only value" readonly>
                 </div>
                 <div class="col">
                     <p class="help mb-1"><code>.is-static</code></p>
-                    <input class="input is-static" type="text" value="Static text" readonly>
+                    <input class="input is-static" aria-label="Static" type="text" value="Static text" readonly>
                 </div>
             </div>
 
@@ -5490,7 +5553,7 @@ sass --watch src/main.scss dist/main.css</pre>
                 </div>
                 <div class="col">
                     <p class="help mb-1"><code>[readonly]</code></p>
-                    <textarea class="textarea" rows="3" readonly>Read-only content here.</textarea>
+                    <textarea class="textarea" aria-label="Read-only" rows="3" readonly>Read-only content here.</textarea>
                 </div>
                 <div class="col">
                     <p class="help mb-1"><code>.is-small</code></p>
@@ -5554,7 +5617,7 @@ sass --watch src/main.scss dist/main.css</pre>
                 <div class="col">
                     <p class="help mb-1">Default</p>
                     <div class="select">
-                        <select>
+                        <select aria-label="Country">
                             <option>Choose a country</option>
                             <option>Germany</option>
                             <option>France</option>
@@ -5565,7 +5628,7 @@ sass --watch src/main.scss dist/main.css</pre>
                 <div class="col">
                     <p class="help mb-1"><code>select[disabled]</code></p>
                     <div class="select">
-                        <select disabled>
+                        <select aria-label="Country" disabled>
                             <option>Disabled</option>
                         </select>
                     </div>
@@ -5573,7 +5636,7 @@ sass --watch src/main.scss dist/main.css</pre>
                 <div class="col">
                     <p class="help mb-1"><code>.is-loading</code></p>
                     <div class="select is-loading">
-                        <select disabled>
+                        <select aria-label="Country" disabled>
                             <option>Loading…</option>
                         </select>
                     </div>
@@ -5581,7 +5644,7 @@ sass --watch src/main.scss dist/main.css</pre>
                 <div class="col">
                     <p class="help mb-1"><code>.is-small</code></p>
                     <div class="select is-small">
-                        <select>
+                        <select aria-label="Country">
                             <option>Small</option>
                             <option>Germany</option>
                             <option>France</option>
@@ -5592,7 +5655,7 @@ sass --watch src/main.scss dist/main.css</pre>
                 <div class="col">
                     <p class="help mb-1"><code>.is-medium</code></p>
                     <div class="select is-medium">
-                        <select>
+                        <select aria-label="Country">
                             <option>Medium</option>
                             <option>Germany</option>
                             <option>France</option>
@@ -5603,7 +5666,7 @@ sass --watch src/main.scss dist/main.css</pre>
                 <div class="col">
                     <p class="help mb-1"><code>.is-large</code></p>
                     <div class="select is-large">
-                        <select>
+                        <select aria-label="Country">
                             <option>Large</option>
                             <option>Germany</option>
                             <option>France</option>
@@ -5614,7 +5677,7 @@ sass --watch src/main.scss dist/main.css</pre>
                 <div class="col">
                     <p class="help mb-1"><code>.is-pill</code></p>
                     <div class="select is-pill">
-                        <select>
+                        <select aria-label="Country">
                             <option>Pill</option>
                             <option>Germany</option>
                             <option>France</option>
@@ -5625,7 +5688,7 @@ sass --watch src/main.scss dist/main.css</pre>
                 <div class="col">
                     <p class="help mb-1"><code>.is-multiple</code></p>
                     <div class="select is-multiple">
-                        <select multiple size="3">
+                        <select aria-label="Country" multiple size="3">
                             <option selected>Germany</option>
                             <option>France</option>
                             <option selected>Spain</option>
@@ -5639,7 +5702,7 @@ sass --watch src/main.scss dist/main.css</pre>
                 <div class="col">
                     <p class="help mb-1"><code>.is-primary</code></p>
                     <div class="select is-primary">
-                        <select>
+                        <select aria-label="Country">
                             <option>Choose Primary</option>
                             <option>Germany</option>
                             <option>France</option>
@@ -5650,7 +5713,7 @@ sass --watch src/main.scss dist/main.css</pre>
                 <div class="col">
                     <p class="help mb-1"><code>.is-secondary</code></p>
                     <div class="select is-secondary">
-                        <select>
+                        <select aria-label="Country">
                             <option>Choose Secondary</option>
                             <option>Germany</option>
                             <option>France</option>
@@ -5661,7 +5724,7 @@ sass --watch src/main.scss dist/main.css</pre>
                 <div class="col">
                     <p class="help mb-1"><code>.is-link</code></p>
                     <div class="select is-link">
-                        <select>
+                        <select aria-label="Country">
                             <option>Choose Link</option>
                             <option>Germany</option>
                             <option>France</option>
@@ -5672,7 +5735,7 @@ sass --watch src/main.scss dist/main.css</pre>
                 <div class="col">
                     <p class="help mb-1"><code>.is-info</code></p>
                     <div class="select is-info">
-                        <select>
+                        <select aria-label="Country">
                             <option>Choose Info</option>
                             <option>Germany</option>
                             <option>France</option>
@@ -5683,7 +5746,7 @@ sass --watch src/main.scss dist/main.css</pre>
                 <div class="col">
                     <p class="help mb-1"><code>.is-success</code></p>
                     <div class="select is-success">
-                        <select>
+                        <select aria-label="Country">
                             <option>Choose Success</option>
                             <option>Germany</option>
                             <option>France</option>
@@ -5694,7 +5757,7 @@ sass --watch src/main.scss dist/main.css</pre>
                 <div class="col">
                     <p class="help mb-1"><code>.is-warning</code></p>
                     <div class="select is-warning">
-                        <select>
+                        <select aria-label="Country">
                             <option>Choose Warning</option>
                             <option>Germany</option>
                             <option>France</option>
@@ -5705,7 +5768,7 @@ sass --watch src/main.scss dist/main.css</pre>
                 <div class="col">
                     <p class="help mb-1"><code>.is-danger</code></p>
                     <div class="select is-danger">
-                        <select>
+                        <select aria-label="Country">
                             <option>Choose Danger</option>
                             <option>Germany</option>
                             <option>France</option>
@@ -5716,7 +5779,7 @@ sass --watch src/main.scss dist/main.css</pre>
                 <div class="col">
                     <p class="help mb-1"><code>.is-bright</code></p>
                     <div class="select is-bright">
-                        <select>
+                        <select aria-label="Country">
                             <option>Choose Bright</option>
                             <option>Germany</option>
                             <option>France</option>
@@ -5727,7 +5790,7 @@ sass --watch src/main.scss dist/main.css</pre>
                 <div class="col">
                     <p class="help mb-1"><code>.is-dim</code></p>
                     <div class="select is-dim">
-                        <select>
+                        <select aria-label="Country">
                             <option>Choose Dim</option>
                             <option>Germany</option>
                             <option>France</option>
@@ -5740,7 +5803,7 @@ sass --watch src/main.scss dist/main.css</pre>
             <p class="mb-2 mt-4">Modifiers</p>
             <p class="help mb-1"><code>.is-fullwidth</code></p>
             <div class="select is-fullwidth mb-3">
-                <select>
+                <select aria-label="Country">
                     <option>Choose a country</option>
                     <option>Germany</option>
                     <option>France</option>
@@ -5754,7 +5817,7 @@ sass --watch src/main.scss dist/main.css</pre>
                 <div class="col">
                     <p class="help mb-1"><code>.is-disabled</code> only – arrow dimmed, still usable</p>
                     <div class="select is-disabled">
-                        <select>
+                        <select aria-label="Country">
                             <option>Choose a country</option>
                             <option>Germany</option>
                             <option>France</option>
@@ -5764,7 +5827,7 @@ sass --watch src/main.scss dist/main.css</pre>
                 <div class="col">
                     <p class="help mb-1"><code>disabled</code> only – arrow stays at full strength</p>
                     <div class="select">
-                        <select disabled>
+                        <select aria-label="Country" disabled>
                             <option>Choose a country</option>
                             <option>Germany</option>
                             <option>France</option>
@@ -5774,7 +5837,7 @@ sass --watch src/main.scss dist/main.css</pre>
                 <div class="col">
                     <p class="help mb-1">Both – the complete disabled state</p>
                     <div class="select is-disabled">
-                        <select disabled>
+                        <select aria-label="Country" disabled>
                             <option>Choose a country</option>
                             <option>Germany</option>
                             <option>France</option>
@@ -5795,11 +5858,11 @@ sass --watch src/main.scss dist/main.css</pre>
                     <input type="checkbox" checked>
                     Checked
                 </label>
-                <label class="checkbox" disabled>
+                <label class="checkbox">
                     <input type="checkbox" disabled>
                     Disabled
                 </label>
-                <label class="checkbox" disabled>
+                <label class="checkbox">
                     <input type="checkbox" checked disabled>
                     Disabled checked
                 </label>
@@ -5816,13 +5879,13 @@ sass --watch src/main.scss dist/main.css</pre>
                     <input type="radio" name="demo-radio-single" checked>
                     Option B (selected)
                 </label>
-                <label class="radio" disabled>
+                <label class="radio">
                     <input type="radio" name="demo-radio-single" disabled>
                     Disabled
                 </label>
             </div>
 
-            <p class="block halfblock">Checkboxes and radios deliberately have <strong>no semantic color and no size variants</strong> – the box itself stays the native control, sized to the text and laid out with the label, so it keeps the platform’s own checked and focus rendering. Reach for <code>.toggle</code> or <code>.segmented</code> when you need a branded, framework-colored input.</p>
+            <p class="block halfblock">Checkboxes and radios deliberately have <strong>no semantic color and no size variants</strong> – the box itself stays the native control, sized to the text and laid out with the label. Only its checked color and the focus ring are Nuvio’s, both in the <code>link</code> color. Reach for <code>.toggle</code> or <code>.segmented</code> when you need another color or size.</p>
 
             <!-- ── Toggle ─────────────────────────────────── -->
             <h3 class="title is-level-3 mb-4 mt-7">Toggles – <code class="is-size-3">.toggle</code></h3>
@@ -5837,11 +5900,11 @@ sass --watch src/main.scss dist/main.css</pre>
                     <input type="checkbox" checked>
                     On
                 </label>
-                <label class="toggle" disabled>
+                <label class="toggle">
                     <input type="checkbox" disabled>
                     Disabled
                 </label>
-                <label class="toggle" disabled>
+                <label class="toggle">
                     <input type="checkbox" checked disabled>
                     Disabled on
                 </label>
@@ -5861,6 +5924,14 @@ sass --watch src/main.scss dist/main.css</pre>
                 <label class="toggle is-danger"><input type="checkbox" checked> Danger</label>
                 <label class="toggle is-bright"><input type="checkbox" checked> Bright</label>
                 <label class="toggle is-dim"><input type="checkbox" checked> Dim</label>
+            </div>
+
+            <p class="mb-2">Size modifiers</p>
+            <div class="rows-leading has-align-items-center has-gap-5 mb-4">
+                <label class="toggle is-small"><input type="checkbox" checked> Small</label>
+                <label class="toggle"><input type="checkbox" checked> Default</label>
+                <label class="toggle is-medium"><input type="checkbox" checked> Medium</label>
+                <label class="toggle is-large"><input type="checkbox" checked> Large</label>
             </div>
 
             <!-- ── Segmented ──────────────────────────────── -->
@@ -5974,6 +6045,11 @@ sass --watch src/main.scss dist/main.css</pre>
                         <label><input type="radio" name="seg-disabled"> Option C</label>
                     </div>
                 </fieldset>
+                <div class="segmented">
+                    <label><input type="radio" name="seg-disabled-one" checked> Option A</label>
+                    <label><input type="radio" name="seg-disabled-one" disabled> Disabled option</label>
+                    <label><input type="radio" name="seg-disabled-one"> Option C</label>
+                </div>
             </div>
 
             <p class="mb-2">Pill modifier <code>.is-pill</code></p>
@@ -5990,7 +6066,7 @@ sass --watch src/main.scss dist/main.css</pre>
 
             <p class="mb-2">Default</p>
             <div class="mb-4">
-                <input type="range" class="range" min="0" max="100" value="40">
+                <input type="range" class="range" min="0" max="100" value="40" aria-label="Default">
             </div>
 
             <p class="mb-2">Semantic variants</p>
@@ -6009,15 +6085,15 @@ sass --watch src/main.scss dist/main.css</pre>
 
             <p class="mb-2">Size modifiers</p>
             <div class="col-leading has-gap-3 mb-4">
-                <input type="range" class="range is-small" min="0" max="100" value="40">
-                <input type="range" class="range" min="0" max="100" value="40">
-                <input type="range" class="range is-medium" min="0" max="100" value="40">
-                <input type="range" class="range is-large" min="0" max="100" value="40">
+                <input type="range" class="range is-small" min="0" max="100" value="40" aria-label="Small">
+                <input type="range" class="range" min="0" max="100" value="40" aria-label="Default">
+                <input type="range" class="range is-medium" min="0" max="100" value="40" aria-label="Medium">
+                <input type="range" class="range is-large" min="0" max="100" value="40" aria-label="Large">
             </div>
 
             <p class="mb-2">Disabled</p>
             <div class="mb-4">
-                <input type="range" class="range" min="0" max="100" value="60" disabled>
+                <input type="range" class="range" min="0" max="100" value="60" disabled aria-label="Disabled">
             </div>
 
             <!-- ── File ───────────────────────────────────── -->
@@ -6131,6 +6207,17 @@ sass --watch src/main.scss dist/main.css</pre>
                         </span>
                     </label>
                 </div>
+            </div>
+
+            <p class="mb-2">Disabled – <code>disabled</code> on the input</p>
+            <div class="file mb-4">
+                <label class="file-label">
+                    <input class="file-input" type="file" disabled>
+                    <span class="file-cta">
+                        <span class="file-icon"><i class="icon-upload"></i></span>
+                        <span>Choose a file…</span>
+                    </span>
+                </label>
             </div>
 
             <p class="mb-2 mt-4">Colors</p>

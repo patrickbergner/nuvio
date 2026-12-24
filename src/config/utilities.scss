@@ -1,20 +1,44 @@
 @use "sass:map";
+@use "sass:meta";
 @use "." as c;
 
 // ── Breakpoints ──────────────────────────────────────────────────────────────
 
+@function _bp-min($key) {
+  @if not map.has-key(c.$breakpoints, $key) {
+    @error "nuvio: $breakpoints has no \"#{$key}\", only #{meta.inspect(map.keys(c.$breakpoints))}";
+  }
+  @return map.get(c.$breakpoints, $key, "min");
+}
+
 @mixin bp-from($key) {
-  $entry: map.get(c.$breakpoints, $key);
-  @media screen and (min-width: map.get($entry, "min")) {
+  @media screen and (min-width: _bp-min($key)) {
     @content;
   }
 }
 
 @mixin bp-below($key) {
-  $entry: map.get(c.$breakpoints, $key);
-  @media screen and (max-width: #{map.get($entry, "min") - 1px}) {
+  @media screen and (width < _bp-min($key)) {
     @content;
   }
+}
+
+// ── Lengths ──────────────────────────────────────────────────────────────────
+
+// Sum of two lengths in any units. CSS rejects a unitless 0 inside calc(), so a
+// zero on either side returns the other one instead.
+@function sum($a, $b) {
+  @if meta.type-of($a) == "number" and $a == $a * 0 { @return $b; }
+  @if meta.type-of($b) == "number" and $b == $b * 0 { @return $a; }
+  @return calc($a + $b);
+}
+
+// Block padding for a label in a fixed-height control, shifted up by
+// $control-label-y-compensation. Asymmetric padding rather than a transform: it
+// moves the label without touching the control's height or its icons.
+@mixin label-padding-block($padding) {
+  $shift: c.$control-label-y-compensation;
+  padding-block: sum($padding, calc(-1 * $shift)) sum($padding, $shift);
 }
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
@@ -29,12 +53,33 @@
   }
 }
 
+// Windows high contrast replaces background colors, which erases whatever a
+// component draws with a background alone. System colors are left as they are,
+// but need `!important` where a color modifier sets the same property.
+@mixin high-contrast {
+  @media (forced-colors: active) {
+    @content;
+  }
+}
+
+// Safari knew only the prefixed property before 27.3.
+@mixin unselectable {
+  -webkit-user-select:  none;
+  user-select:          none;
+}
+
+// Links on a surface that may be colored: the link ink is tuned for the page,
+// so they take the text color, and an underline to be told from it. Components
+// that are links themselves keep their own look.
+@mixin surface-links {
+  a:not(.button, .dropdown-item, .navbar-item, .navbar-link, .tag) {
+    color:            currentColor;
+    text-decoration:  underline;
+  }
+}
+
 @mixin placeholder {
-  &::placeholder               { @content; }
-  &::-webkit-input-placeholder { @content; }
-  &:-moz-placeholder           { @content; }
-  &::-moz-placeholder          { @content; }
-  &:-ms-input-placeholder      { @content; }
+  &::placeholder { @content; }
 }
 
 // Block spacing helper – applies bottom margin to all but last child
@@ -79,6 +124,8 @@
     top:               50%;
     transition:        background-color c.$duration c.$easing;
     width:             $length;
+
+    @include high-contrast { background-color: ButtonText; }
   }
 
   &::before { transform: translate(-50%, -50%) rotate(45deg); }

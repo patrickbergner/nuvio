@@ -117,7 +117,7 @@ All `!default`, configurable with `@use … with (…)`:
 | `$sidebar-width-collapsed` | `4.25rem` | Collapsed rail width. |
 | `$sidebar-padding` | `.75rem` | Inline padding of rail and bar. |
 | `$sidebar-bar-height` | `3.5rem` | Height of the phone's top bar and the menu's offset. |
-| `$sidebar-breakpoint` | `"sm"` | Key of `$breakpoints` where the bar becomes the rail. |
+| `$sidebar-breakpoint` | first key of `$breakpoints` (`"sm"`) | Where the bar becomes the rail. |
 | `$sidebar-z` | `20` | Stacking of the rail over the page, for the flyouts. |
 | `$sidebar-accent` | `"link"` | Semantic color of the active item. |
 | `$sidebar-item-radius` | `c.$radius` | Corner radius of items and flyouts. |
@@ -131,8 +131,7 @@ those rules.
 Load it after Nuvio itself:
 
 ```scss
-@use "nuvio/src/config" as c with ($output-mode: "dark");
-@use "nuvio/src/includes-full";
+@use "nuvio/app" with ($output-mode: "dark");
 @use "nuvio/ideas/sidebar-nav/sidebar-nav" with ($sidebar-width: 16rem);
 ```
 

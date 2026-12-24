@@ -14,9 +14,13 @@
 
     &.is-static {
       background-color:  transparent;
-      border-color:      transparent;
-      box-shadow:        none;
       padding-inline:    0;
+
+      // It still takes the focus, so the ring has to get through.
+      &:not(:focus) {
+        border-color:  transparent;
+        box-shadow:    none;
+      }
     }
 
     &.is-small  { font-size: c.$font-size-sm; }

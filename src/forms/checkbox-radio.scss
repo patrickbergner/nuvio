@@ -12,14 +12,15 @@
     line-height:  c.$line-height-base;
     position:     relative;
 
+    // Native rendering is kept. Only the checked color and the focus ring follow
+    // the framework's tokens, so they match .toggle / .range / .button.
     input {
+      @include t.theme("accent-color", "fill-link");
       cursor:       pointer;
       width:        c.$checkbox-size;
       height:       c.$checkbox-size;
       flex-shrink:  0;
 
-      // Native rendering is kept, but the ring follows the framework's focus token
-      // so it matches .toggle / .range / .button.
       &:focus-visible {
         outline:         2px solid;
         outline-offset:  2px;
@@ -27,12 +28,15 @@
       }
     }
 
+    // From the input, so a disabled fieldset counts too. The attribute on the
+    // label is not valid HTML, but works as well.
     &[disabled],
-    fieldset[disabled] &,
-    input[disabled] {
+    &:has(input:disabled) {
       @include t.theme("color", "text-muted");
       cursor:   not-allowed;
       opacity:  0.7;
+
+      input { cursor: not-allowed; }
     }
   }
 }

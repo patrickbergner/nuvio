@@ -1,0 +1,20 @@
+@use "../config" as c;
+@use "../config/themes" as t;
+@use "../config/layers" as l;
+
+@include l.layer("components") {
+  // The first link of a page, which takes keyboard users past the navigation.
+  // It is out of sight until it has the focus. :active is for Safari, where
+  // pressing the mouse button on a link takes the focus away again.
+  .skip-link {
+    @include t.theme("background-color", "surface-1");
+    border-radius:       c.$radius;
+    inset-block-start:   0.5rem;
+    inset-inline-start:  0.5rem;
+    padding:             0.5rem 1rem;
+    position:            fixed;
+    z-index:             c.$navbar-z + 10;
+
+    &:not(:focus, :active) { clip-path: inset(50%); }
+  }
+}

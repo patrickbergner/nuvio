@@ -24,7 +24,7 @@ $_font-sizes: (
 
 @include l.layer("utilities") {
   @include _size;
-  @include u.bp-below("sm") { @include _size("-mobile"); }
+  @include u.bp-below(c.$mobile-breakpoint) { @include _size("-mobile"); }
 
   // "left" / "right" stay physical; "start" / "end" mirror under `dir="rtl"`.
   $_alignments: (
@@ -40,7 +40,7 @@ $_font-sizes: (
   @each $a, $v in $_alignments {
     .is-aligned-#{$a} { text-align: #{$v} !important; }
   }
-  @include u.bp-below("sm") {
+  @include u.bp-below(c.$mobile-breakpoint) {
     @each $a, $v in $_alignments {
       .is-aligned-#{$a}-mobile { text-align: #{$v} !important; }
     }
@@ -65,6 +65,13 @@ $_font-sizes: (
   .is-family-mono  { font-family: c.$font-family-mono  !important; }
 
   .has-no-linebreak { white-space: nowrap; }
+
+  // One line, cut off with an ellipsis. Takes a block, inline block or flex item.
+  .is-truncated {
+    overflow:       hidden !important;
+    text-overflow:  ellipsis !important;
+    white-space:    nowrap !important;
+  }
 
   // Equal-width digits, so a live value does not jitter as it changes.
   .has-tabular-nums { font-variant-numeric: tabular-nums !important; }

@@ -6,8 +6,7 @@ like Nuvio's `.toggle`, but picks one of a few values – off / low / high, a th
 It is an idea, not part of Nuvio's bundles. Load it after Nuvio itself:
 
 ```scss
-@use "nuvio/src/config";
-@use "nuvio/src/includes-full";
+@use "nuvio/app";
 @use "nuvio/ideas/multi-toggle/multi-toggle";
 ```
 

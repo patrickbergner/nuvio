@@ -3,14 +3,14 @@
 @use "../../src/config/layers" as l;
 
 // ── Settings ─────────────────────────────────────────────────────────────────
-$sidebar-width:            15rem      !default;
-$sidebar-width-collapsed:  4.25rem    !default;
-$sidebar-padding:          .75rem     !default;
-$sidebar-bar-height:       3.5rem     !default;
-$sidebar-breakpoint:       "sm"       !default;
-$sidebar-z:                20         !default;
-$sidebar-accent:           "link"     !default;
-$sidebar-item-radius:      c.$radius  !default;
+$sidebar-width:            15rem                 !default;
+$sidebar-width-collapsed:  4.25rem               !default;
+$sidebar-padding:          .75rem                !default;
+$sidebar-bar-height:       3.5rem                !default;
+$sidebar-breakpoint:       c.$mobile-breakpoint  !default;
+$sidebar-z:                20                    !default;
+$sidebar-accent:           "link"                !default;
+$sidebar-item-radius:      c.$radius             !default;
 
 // Collapsed state: a checked .sidebar-collapse-input anywhere in the layout.
 $_collapsed: ".sidebar-layout:has(.sidebar-collapse-input:checked)";
@@ -99,7 +99,7 @@ $_collapsed: ".sidebar-layout:has(.sidebar-collapse-input:checked)";
     &.is-active {
       background-color:  color-mix(in srgb, var(--nv-fill-#{$sidebar-accent}) 14%, transparent);
       border-color:      color-mix(in srgb, var(--nv-fill-#{$sidebar-accent}) 40%, transparent);
-      color:             var(--nv-fill-#{$sidebar-accent});
+      color:             color-mix(in srgb, var(--nv-text-highlight) 25%, var(--nv-ink-#{$sidebar-accent}));
     }
 
     .icon {
@@ -176,6 +176,8 @@ $_collapsed: ".sidebar-layout:has(.sidebar-collapse-input:checked)";
       @media (prefers-reduced-motion: reduce) {
         transition-property: opacity;
       }
+
+      @include u.high-contrast { background-color: ButtonText; }
 
       &:nth-child(1) { top: calc(50% - 8px); }
       &:nth-child(2) { top: calc(50% - 1px); }

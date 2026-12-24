@@ -1,7 +1,23 @@
+@use "sass:map";
 @use "../config" as c;
 @use "../config/themes" as t;
 @use "../config/utilities" as u;
 @use "../config/layers" as l;
+
+// Selected rows and cells – in the link color where primary is excluded.
+$_selected: "link";
+@if map.has-key(c.$semantic-colors, "primary") { $_selected: "primary"; }
+
+@mixin _selected {
+  @include t.theme("background-color", "fill-#{$_selected}");
+  @include t.theme("color", "fill-text-#{$_selected}");
+
+  @include u.high-contrast {
+    background-color:     Highlight;
+    color:                HighlightText;
+    forced-color-adjust:  none;
+  }
+}
 
 @include l.layer("components") {
   .table {
@@ -55,8 +71,7 @@
 
     tr {
       &.is-selected {
-        @include t.theme("background-color", "fill-primary");
-        @include t.theme("color", "fill-text-primary");
+        @include _selected;
         td, th, a, strong { color: currentColor; }
       }
     }
@@ -65,10 +80,7 @@
       &.is-narrow      { white-space: nowrap; width: 1%; }
       &.is-vcentered   { vertical-align: middle; }
 
-      &.is-selected {
-        @include t.theme("background-color", "fill-primary");
-        @include t.theme("color", "fill-text-primary");
-      }
+      &.is-selected { @include _selected; }
 
       @each $name, $_ in c.$semantic-colors {
         &.is-#{$name} {
@@ -111,7 +123,7 @@
     }
 
     &.is-striped {
-      tbody tr:nth-child(even) {
+      tbody tr:nth-child(even):not(.is-selected) {
         @include t.theme("background-color", "control-hover");
       }
     }
@@ -130,10 +142,11 @@
         }
       }
 
+      // The stripes have the hover color already, so a hovered row goes beyond.
       &.is-striped {
         tbody tr:not(.is-selected) {
           @include u.on-hover {
-            @include t.theme("background-color", "control-hover");
+            background-color: color-mix(in srgb, var(--nv-text) 6%, var(--nv-control-hover));
           }
         }
       }

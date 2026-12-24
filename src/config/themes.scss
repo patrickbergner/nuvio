@@ -1,4 +1,5 @@
 @use "sass:color";
+@use "sass:list";
 @use "sass:map";
 @use "sass:math";
 @use "sass:meta";
@@ -35,6 +36,68 @@
   @include theme("color",            "fill-text-#{$name}");
 }
 
+// ── Public: ink-state() Mixin ────────────────────────────────────────────────
+// Text color of a link-like element on hover or press: its ink, moved toward
+// the highlight color, which raises the contrast in both themes. The
+// fill-*-hover tokens are darkened for solid surfaces and would turn dim on a
+// dark page.
+//
+//   .my-link:hover {
+//     @include t.ink-state(var(--nv-ink-link), 25%);
+//   }
+
+@mixin ink-state($ink, $shift) {
+  color: color-mix(in srgb, var(--nv-text-highlight) #{$shift}, #{$ink});
+}
+
+// ── Public: control-surface() Mixin ──────────────────────────────────────────
+// Re-scopes the control tokens to a surface level. A component that paints a
+// surface of its own sets them one level above it, or whatever is drawn without
+// a border – the track of a progress bar or a range – has the color of its
+// background and disappears.
+
+@mixin control-surface($level) {
+  --nv-control-bg: var(--nv-surface-#{$level});
+  --nv-control-hover: var(--nv-surface-#{$level}-hover);
+}
+
+// ── Readable Text Colors ─────────────────────────────────────────────────────
+// Derived text colors are stepped away from their background until the pair
+// reaches c.$text-min-contrast. HSL lightness alone cannot promise that: yellow
+// at 40% is far lighter than blue at 40%.
+
+// WCAG relative luminance, of the color as it is emitted: 8 bits per channel.
+@function _luminance($c) {
+  $c: color.to-gamut($c, $space: srgb, $method: clip);
+  $sum: 0;
+  @each $channel, $weight in ("red": 0.2126, "green": 0.7152, "blue": 0.0722) {
+    $v: math.div(math.round(color.channel($c, $channel, $space: srgb) * 255), 255);
+    @if $v <= 0.04045 {
+      $v: math.div($v, 12.92);
+    } @else {
+      $v: math.pow(math.div($v + 0.055, 1.055), 2.4);
+    }
+    $sum: $sum + $v * $weight;
+  }
+  @return $sum;
+}
+
+@function _contrast($a, $b) {
+  $la: _luminance($a);
+  $lb: _luminance($b);
+  @return math.div(math.max($la, $lb) + 0.05, math.min($la, $lb) + 0.05);
+}
+
+@function _readable($text, $bg) {
+  $step: 1%;
+  @if _luminance($bg) > 0.18 { $step: -1%; }
+  @for $i from 1 through 100 {
+    @if _contrast($text, $bg) >= c.$text-min-contrast { @return $text; }
+    $text: color.adjust($text, $lightness: $step, $space: hsl);
+  }
+  @return $text;
+}
+
 // ── Per-Token Override Helper ────────────────────────────────────────────────
 // A semantic-color entry may carry optional override sub-maps (hover, active,
 // ink, tint-*) to skip derivation and emit verbatim values. Returns null when
@@ -63,29 +126,30 @@
 $_sem-light: ();
 $_sem-dark:  ();
 
-@each $name, $entry in c.$semantic-colors {
+@each $name, $entry in c.$token-colors {
   $lc: map.get($entry, "light");
   $dc: map.get($entry, "dark");
   $lt: map.get($entry, "text-light");
   $dt: map.get($entry, "text-dark");
 
   $lc-hover: _override($entry, "hover", "light");
-  @if $lc-hover == null { $lc-hover: color.adjust($lc, $lightness: -(c.$hover-lightness-offset)); }
+  @if $lc-hover == null { $lc-hover: color.adjust($lc, $lightness: -(c.$hover-lightness-offset), $space: hsl); }
   $dc-hover: _override($entry, "hover", "dark");
-  @if $dc-hover == null { $dc-hover: color.adjust($dc, $lightness: -(c.$hover-lightness-offset)); }
+  @if $dc-hover == null { $dc-hover: color.adjust($dc, $lightness: -(c.$hover-lightness-offset), $space: hsl); }
 
   $lc-active: _override($entry, "active", "light");
-  @if $lc-active == null { $lc-active: color.adjust($lc, $lightness: -(c.$active-lightness-offset)); }
+  @if $lc-active == null { $lc-active: color.adjust($lc, $lightness: -(c.$active-lightness-offset), $space: hsl); }
   $dc-active: _override($entry, "active", "dark");
-  @if $dc-active == null { $dc-active: color.adjust($dc, $lightness: -(c.$active-lightness-offset)); }
+  @if $dc-active == null { $dc-active: color.adjust($dc, $lightness: -(c.$active-lightness-offset), $space: hsl); }
 
   $lc-color: _override($entry, "ink", "light");
   @if $lc-color == null {
     $lc-color: $lc;
     $ll: color.channel($lc, "lightness", $space: hsl);
     @if $ll > c.$outline-light-max-lightness {
-      $lc-color: color.change($lc, $lightness: c.$outline-light-max-lightness);
+      $lc-color: color.change($lc, $lightness: c.$outline-light-max-lightness, $space: hsl);
     }
+    $lc-color: _readable($lc-color, c.$light-surface-1);
   }
 
   $dc-color: _override($entry, "ink", "dark");
@@ -93,34 +157,41 @@ $_sem-dark:  ();
     $dc-color: $dc;
     $dl: color.channel($dc, "lightness", $space: hsl);
     @if $dl < c.$outline-dark-min-lightness {
-      $dc-color: color.change($dc, $lightness: c.$outline-dark-min-lightness);
+      $dc-color: color.change($dc, $lightness: c.$outline-dark-min-lightness, $space: hsl);
     }
+    $dc-color: _readable($dc-color, c.$dark-surface-1);
   }
 
   $lc-tint-light: _override($entry, "tint-light", "light");
-  @if $lc-tint-light == null { $lc-tint-light: color.mix($lc, c.$light-surface-1, c.$tint-light-weight-light); }
+  @if $lc-tint-light == null { $lc-tint-light: color.mix($lc, c.$light-surface-1, c.$tint-light-weight-light, $method: rgb); }
   $dc-tint-light: _override($entry, "tint-light", "dark");
-  @if $dc-tint-light == null { $dc-tint-light: color.mix($dc, c.$light-bg, c.$tint-light-weight-dark); }
+  @if $dc-tint-light == null { $dc-tint-light: color.mix($dc, c.$light-bg, c.$tint-light-weight-dark, $method: rgb); }
+
+  $lc-tint-dark: _override($entry, "tint-dark", "light");
+  @if $lc-tint-dark == null { $lc-tint-dark: color.mix($lc, #000, c.$tint-dark-weight-light, $method: rgb); }
+  $dc-tint-dark: _override($entry, "tint-dark", "dark");
+  @if $dc-tint-dark == null { $dc-tint-dark: color.mix($dc, c.$dark-bg, c.$tint-dark-weight-dark, $method: rgb); }
 
   $lc-tint-light-text: _override($entry, "tint-light-text", "light");
-  @if $lc-tint-light-text == null { $lc-tint-light-text: color.mix($lc-color, c.$light-text, c.$tint-light-text-weight-light); }
+  @if $lc-tint-light-text == null {
+    $lc-tint-light-text: color.mix($lc-color, c.$light-text, c.$tint-light-text-weight-light, $method: rgb);
+    $lc-tint-light-text: _readable($lc-tint-light-text, $lc-tint-light);
+  }
   $_dco-tint-light-text: _override($entry, "tint-light-text", "dark");
   $dc-tint-light-text: $_dco-tint-light-text;
-  @if $dc-tint-light-text == null { $dc-tint-light-text: color.mix($dc-color, c.$dark-text, c.$tint-light-text-weight-dark); }
+  @if $dc-tint-light-text == null {
+    $dc-tint-light-text: color.mix($dc-color, c.$dark-text, c.$tint-light-text-weight-dark, $method: rgb);
+    $dc-tint-light-text: _readable($dc-tint-light-text, $dc-tint-dark);
+  }
 
   // Dark-block emission of tint-light-text-{N}: framework default reuses the
   // light-computed value (theme-invariant text on pale wash). An explicit dark
   // override takes precedence.
-  $_dark-emit-tint-light-text: $lc-tint-light-text;
+  $_dark-emit-tint-light-text: _readable($lc-tint-light-text, $dc-tint-light);
   @if $_dco-tint-light-text != null { $_dark-emit-tint-light-text: $_dco-tint-light-text; }
 
-  $lc-tint-dark: _override($entry, "tint-dark", "light");
-  @if $lc-tint-dark == null { $lc-tint-dark: color.mix($lc, #000, c.$tint-dark-weight-light); }
-  $dc-tint-dark: _override($entry, "tint-dark", "dark");
-  @if $dc-tint-dark == null { $dc-tint-dark: color.mix($dc, c.$dark-bg, c.$tint-dark-weight-dark); }
-
   $lc-tint-dark-text: _override($entry, "tint-dark-text", "light");
-  @if $lc-tint-dark-text == null { $lc-tint-dark-text: c.$light-bg; }
+  @if $lc-tint-dark-text == null { $lc-tint-dark-text: _readable(c.$light-bg, $lc-tint-dark); }
   $dc-tint-dark-text: _override($entry, "tint-dark-text", "dark");
   @if $dc-tint-dark-text == null { $dc-tint-dark-text: $dc-tint-light-text; }
 
@@ -155,7 +226,7 @@ $_sem-dark:  ();
 
 // ── Token Maps ───────────────────────────────────────────────────────────────
 
-$_light: map.merge((
+$_light-base: (
   "bg":              c.$light-bg,
   "surface-1":       c.$light-surface-1,
   "surface-2":       c.$light-surface-2,
@@ -174,7 +245,8 @@ $_light: map.merge((
   "control-text":    c.$light-control-text,
   "control-hover":   c.$light-control-hover,
   "focus-ring":      c.$focus-ring-color-light,
-), $_sem-light);
+);
+$_light: map.merge($_light-base, $_sem-light);
 
 $_dark: map.merge((
   "bg":              c.$dark-bg,
@@ -198,8 +270,8 @@ $_dark: map.merge((
 ), $_sem-dark);
 
 // ── Hex Color Output ─────────────────────────────────────────────────────────
-// Converts any Sass color to its shortest #rrggbb / #rgb hex form, rounding
-// each RGB channel once at emit time.
+// Converts any Sass color to its shortest hex form, #rgb or #rrggbb and with a
+// transparency #rgba or #rrggbbaa, rounding each channel once at emit time.
 //
 // The color is clipped into the sRGB gamut first. Since Sass 1.79,
 // color.adjust() no longer clamps HSL lightness, so a derivation that runs past
@@ -217,45 +289,57 @@ $_dark: map.merge((
 }
 
 @function _hex($c) {
-  $c: color.to-gamut($c, $space: srgb, $method: clip);
-  $r: math.round(color.channel($c, "red",   $space: srgb) * 255);
-  $g: math.round(color.channel($c, "green", $space: srgb) * 255);
-  $b: math.round(color.channel($c, "blue",  $space: srgb) * 255);
-  // #rgb shorthand when each byte is a repeated-nibble (divisible by 17)
-  @if $r % 17 == 0 and $g % 17 == 0 and $b % 17 == 0 {
-    @return string.unquote("#" +
-      _hex-digit(math.floor(math.div($r, 17))) +
-      _hex-digit(math.floor(math.div($g, 17))) +
-      _hex-digit(math.floor(math.div($b, 17))));
+  $c: color.to-space(color.to-gamut($c, $space: srgb, $method: clip), srgb);
+  $channels: "red", "green", "blue";
+  @if color.channel($c, "alpha") < 1 { $channels: list.append($channels, "alpha"); }
+
+  // One digit per byte works if each is a repeated nibble (divisible by 17)
+  $bytes: ();
+  $short: true;
+  @each $channel in $channels {
+    $byte: math.round(color.channel($c, $channel) * 255);
+    $bytes: list.append($bytes, $byte);
+    @if $byte % 17 != 0 { $short: false; }
   }
-  @return string.unquote("#" + _hex-byte($r) + _hex-byte($g) + _hex-byte($b));
+
+  $hex: "#";
+  @each $byte in $bytes {
+    @if $short {
+      $hex: $hex + _hex-digit(math.div($byte, 17));
+    } @else {
+      $hex: $hex + _hex-byte($byte);
+    }
+  }
+  @return string.unquote($hex);
 }
 
 // ── Internal Helpers ─────────────────────────────────────────────────────────
 
-@function _light($key) {
-  $v: map.get($_light, $key);
-  @if $v == null { @error "nuvio: unknown theme token '#{$key}'"; }
-  @return $v;
+@function _value($val) {
+  @if meta.type-of($val) == "color" { @return _hex($val); }
+  @return $val;
 }
 
-@function _dark($key) {
-  $v: map.get($_dark, $key);
-  @if $v == null { @error "nuvio: unknown theme token '#{$key}'"; }
-  @return $v;
-}
-
-@mixin _emit-vars($map) {
-  @each $key, $val in $map {
-    @if meta.type-of($val) == "color" {
-      --nv-#{$key}: #{_hex($val)};
-    } @else {
-      --nv-#{$key}: #{$val};
+// Declares the tokens of one theme, or of both: a token that differs between
+// them holds its two values in a light-dark().
+@mixin _emit-vars($tokens, $dark-tokens: null) {
+  @each $key, $val in $tokens {
+    $val: _value($val);
+    @if $dark-tokens {
+      $dark-val: _value(map.get($dark-tokens, $key));
+      @if $dark-val != $val { $val: light-dark($val, $dark-val); }
     }
+    --nv-#{$key}: #{$val};
   }
 }
 
 // ── CSS Property Emission ────────────────────────────────────────────────────
+// A light-dark() is resolved by the color-scheme of the element that uses the
+// token. So a theme is switched, for the page or a part of it, by setting
+// color-scheme alone.
+//
+// The dark palette never applies in print: browsers leave out backgrounds
+// there, and its light text would vanish on the paper.
 
 @include l.layer("tokens") {
   @if c.$output-mode == "light" {
@@ -270,39 +354,58 @@ $_dark: map.merge((
       color-scheme: dark;
       @include _emit-vars($_dark);
     }
+    @media print {
+      :root {
+        color-scheme: light;
+        @include _emit-vars($_light-base);
+      }
+    }
   }
 
   @else if c.$output-mode == "prefer" {
     :root {
-      color-scheme: light dark;
-      @include _emit-vars($_light);
+      color-scheme: light;
+      @include _emit-vars($_light, $_dark);
     }
-    @media (prefers-color-scheme: dark) {
-      :root { @include _emit-vars($_dark); }
+    @media screen {
+      :root { color-scheme: light dark; }
     }
   }
 
+  // The classes force a theme: `.is-light` / `.is-dark` on <html> for the page,
+  // `.theme-light` / `.theme-dark` on any other element for that part of it. On
+  // a radio button or an option, the latter two switch the page as well, while
+  // the control is checked and with no JavaScript. The control itself stays in
+  // the theme around it, hence the :not(). An unclassed one in the same group
+  // stands for "follow the system".
   @else {
-    :root {
-      color-scheme: light dark;
-      @include _emit-vars($_light);
+    :root { color-scheme: light; }
+
+    // The classes would inherit the tokens from :root. They are listed for the
+    // sake of bundlers that replace light-dark() for older browsers, as Vite and
+    // Next.js do by default: the replacement is resolved where it is declared.
+    :root,
+    .theme-light,
+    .theme-dark { @include _emit-vars($_light, $_dark); }
+
+    @media screen {
+      :root { color-scheme: light dark; }
+
+      html.is-light,
+      html:has(.theme-light:checked),
+      .theme-light:not(input, option) { color-scheme: light; }
+
+      html.is-dark,
+      html:has(.theme-dark:checked),
+      .theme-dark:not(input, option) { color-scheme: dark; }
     }
-    @media (prefers-color-scheme: dark) {
-      :root { @include _emit-vars($_dark); }
-    }
-    // The `:has()` selectors let a checked control anywhere on the page switch
-    // the theme with no JavaScript – a radio group with `.theme-light` /
-    // `.theme-dark` on two of its inputs, and a third, unclassed input for
-    // "follow the system". The classes cost nothing when unused.
-    html.is-light,
-    html:has(.theme-light:checked) {
-      color-scheme: light;
-      @include _emit-vars($_light);
-    }
-    html.is-dark,
-    html:has(.theme-dark:checked) {
-      color-scheme: dark;
-      @include _emit-vars($_dark);
+
+    // The color of the text is inherited from outside, and the page shows
+    // through. Components come later, so one with a surface of its own keeps it.
+    .theme-light,
+    .theme-dark {
+      @include theme("background-color", "bg");
+      @include theme("color", "text");
     }
   }
 }

@@ -18,7 +18,11 @@
     flex-basis:   0;
     flex-grow:    1;
     flex-shrink:  1;
+    min-width:    0; // or a long line of code widens the column past its share
     padding:      var(--nv-column-gap, math.div(c.$block-spacing, 2));
+
+    // As wide as its content, unless a width class below says otherwise.
+    &.is-narrow { flex: 0 1 auto; }
 
     $__bps: map.keys(c.$breakpoints);
     @each $bp, $_ in c.$breakpoints {
@@ -49,8 +53,25 @@
     &.is-centered  { justify-content: center; }
     &.is-vcentered { align-items: center; }
 
-    @include u.bp-from("sm") {
+    @include u.bp-from(c.$mobile-breakpoint) {
       display: flex;
+    }
+
+    @include u.bp-below(c.$mobile-breakpoint) {
+      // Stacked columns have no gap to the side, and the outdent for a large one
+      // would make the row wider than a phone.
+      &:not(.is-mobile) {
+        margin-inline: 0;
+
+        > .col { padding-inline: 0; }
+      }
+
+      // Not stacked: the plain widths and offsets apply here as well.
+      &.is-mobile {
+        display: flex;
+
+        > .col { @include _col-widths; }
+      }
     }
 
     // All base gaps before the -mobile ones, so a -mobile gap always wins.
@@ -60,7 +81,7 @@
         gap: 0 !important;
       }
     }
-    @include u.bp-below("sm") {
+    @include u.bp-below(c.$mobile-breakpoint) {
       @each $name, $value in c.$spacing-gaps {
         &.has-gap-#{$name}-mobile {
           --nv-column-gap: #{$value};

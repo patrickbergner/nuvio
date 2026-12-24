@@ -11,7 +11,7 @@
     position:   relative;
     width:      100%;
 
-    @include u.bp-below("sm") {
+    @include u.bp-below(c.$mobile-breakpoint) {
       padding-inline: math.div(c.$viewport-gap, 2);
     }
 

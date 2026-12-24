@@ -3,24 +3,6 @@
 @use "../config/utilities" as u;
 @use "../config/layers" as l;
 
-@mixin _track($key) {
-  @include t.theme("background-color", $key);
-  &::-webkit-progress-bar {
-    overflow:       hidden;
-    border-radius:  c.$progress-radius;
-    @include t.theme("background-color", $key);
-  }
-}
-
-@mixin _fill($key) {
-  &::-webkit-progress-value {
-    @include t.theme("background-color", $key);
-  }
-  &::-moz-progress-bar {
-    @include t.theme("background-color", $key);
-  }
-}
-
 @include l.layer("components") {
   @keyframes nv-progress-indeterminate {
     0%   { background-position: 90% center; }
@@ -28,9 +10,12 @@
   }
 
   .progress {
+    // Track and fill color, overridden by the semantic variants
+    @include t.theme("--_pg-track", "control-bg");
+    @include t.theme("--_pg-fill",  "control-text");
+
     @include u.block;
-    appearance: none;
-    -webkit-appearance: none;
+    appearance:     none;
     display:        block;
     width:          100%;
     height:         c.$progress-height;
@@ -39,18 +24,28 @@
     overflow:       hidden;
     padding:        0;
 
-    @include _track("control-bg");
-    @include _fill("control-text");
+    background-color: var(--_pg-track);
 
-    @include t.theme("--_pg-track", "control-bg");
-    @include t.theme("--_pg-fill",  "control-text");
+    &::-webkit-progress-bar {
+      background-color:  var(--_pg-track);
+      border-radius:     c.$progress-radius;
+      overflow:          hidden;
+    }
+    &::-webkit-progress-value { background-color: var(--_pg-fill); }
+    &::-moz-progress-bar      { background-color: var(--_pg-fill); }
 
     // Color variants
     @each $name, $_ in c.$semantic-colors {
-      &.is-#{$name} {
-        @include _fill("fill-#{$name}");
-        @include t.theme("--_pg-fill", "fill-#{$name}");
-      }
+      &.is-#{$name} { @include t.theme("--_pg-fill", "fill-#{$name}"); }
+    }
+
+    // The moving part is a gradient, which high contrast drops altogether, so
+    // the bar opts out and brings system colors.
+    @include u.high-contrast {
+      --_pg-track:          Canvas !important;
+      --_pg-fill:           Highlight !important;
+      border:               1px solid CanvasText;
+      forced-color-adjust:  none;
     }
 
     // Size modifiers
@@ -74,6 +69,11 @@
     background:       $grad;
     background-size:  200% 100%;
     animation:        nv-progress-indeterminate 0.8s cubic-bezier(0.65, 0, 0.35, 1) infinite alternate;
+
+    // Slow down rather than stop – at rest it would read as a value.
+    @media (prefers-reduced-motion: reduce) {
+      animation-duration: 2.4s;
+    }
 
     &::-webkit-progress-bar {
       background: transparent;

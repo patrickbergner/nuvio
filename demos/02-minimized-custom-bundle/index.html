@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Minimized Custom Bundle</title>
     <link rel="icon" type="image/svg+xml" href="../icon.svg" />
-    <link rel="stylesheet" href="./dist/app.4cd8c.css" />
+    <link rel="stylesheet" href="./dist/app.ffacf.css" />
 </head>
 
 <body>
@@ -52,9 +52,9 @@
                     &middot; <strong>Zero JavaScript</strong></p>
                 <p class="subtitle is-level-5 block">only ~32&#8239;KB gzipped bundle size <em>for all of this</em> and less than 6&#8239;KB without the fonts/icons</p>
                 <p class="block">
-                    This page is built from a hand-picked subset of
+                    This page is built from all of
                     <a href="https://patrickbergner.github.io/nuvio/" target="_blank"><span class="icon is-glyph"><i class="icon-cloud"></i></span> Nuvio</a>
-                    modules. The compiled stylesheet is post-processed by PurgeCSS for tree shaking and CSSNANO for minimization,
+                    with a custom configuration. The compiled stylesheet is post-processed by PurgeCSS for tree shaking and CSSNANO for minimization,
                     then passed through a variable-renaming utility so every surviving custom property gets an as short as possible name.
                 </p>
                 <p class="block">
@@ -136,8 +136,8 @@
         <section id="forms" class="mt-6">
             <h2 class="title is-level-2">Form Controls</h2>
             <p class="block">
-                Some components are deliberately excluded to keep the shipped CSS small.
-                The components that are included, are tree shaken so only the really needed CSS is present.
+                Every component is available while building. The shipped CSS is tree shaken, so it holds
+                only the rules this page really needs.
             </p>
 
             <form class="box">
@@ -168,7 +168,7 @@
                 </div>
 
                 <div class="field">
-                    <label class="label">Notifications</label>
+                    <span class="label">Notifications</span>
                     <div class="control">
                         <label class="toggle is-primary">
                             <input type="checkbox" checked>

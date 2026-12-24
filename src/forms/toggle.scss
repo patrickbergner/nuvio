@@ -45,6 +45,13 @@
         @include t.theme("background-color", "text-muted");
         transition: inset-inline-start  c.$duration c.$easing,
                     background-color    c.$duration c.$easing;
+
+        // The thumb still changes sides, it just stops travelling there.
+        @media (prefers-reduced-motion: reduce) {
+          transition-property: background-color;
+        }
+
+        @include u.high-contrast { background-color: ButtonText; }
       }
 
       // ── Hover (Unchecked) ──────────────────────────────────────────────────
@@ -73,13 +80,26 @@
           @include t.theme("background-color", "fill-link-hover");
           @include t.theme("border-color",     "fill-link-hover");
         }
+
+        @include u.high-contrast {
+          background-color: Highlight !important;
+
+          &::after { background-color: HighlightText !important; }
+        }
       }
     }
 
+    // ── Size Modifiers ───────────────────────────────────────────────────────
+    // Every dimension is in `em`, so the font size scales the whole control.
+    &.is-small  { font-size: c.$font-size-sm; }
+    &.is-medium { font-size: c.$font-size-lg; }
+    &.is-large  { font-size: c.$font-size-xl; }
+
     // ── Disabled ─────────────────────────────────────────────────────────────
+    // From the input, so a disabled fieldset counts too. The attribute on the
+    // label is not valid HTML, but works as well.
     &[disabled],
-    fieldset[disabled] &,
-    input[disabled] {
+    &:has(input:disabled) {
       @include t.theme("color", "text-muted");
       cursor:   not-allowed;
       opacity:  0.7;

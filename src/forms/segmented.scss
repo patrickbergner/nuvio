@@ -33,7 +33,7 @@
       // Separates an optional leading/trailing icon from the label text; the radio
       // is absolutely positioned, so it is not a flex item and adds no gap.
       gap:            0.4em;
-      padding-block:   calc(0.25em - #{c.$control-label-y-compensation}) calc(0.25em + #{c.$control-label-y-compensation});
+      @include u.label-padding-block(0.25em);
       padding-inline:  0.875em;
       font-size:      c.$font-size-base;
       font-weight:    c.$font-weight-medium;
@@ -57,6 +57,12 @@
       &:has(input:checked) {
         @include t.theme("background-color", "fill-link");
         @include t.theme("color",            "fill-text-link");
+
+        @include u.high-contrast {
+          background-color:     Highlight !important;
+          color:                HighlightText !important;
+          forced-color-adjust:  none;
+        }
       }
 
       // ── Hover (Unchecked) ──────────────────────────────────────────────────
@@ -113,18 +119,26 @@
     }
 
     // ── Disabled ─────────────────────────────────────────────────────────────
+    // A single segment, or the whole control once none is left to choose.
+    > label:has(input:disabled) {
+      opacity:         0.5;
+      pointer-events:  none;
+    }
+
     &[disabled],
-    fieldset[disabled] & {
-      opacity: 0.7;
+    &:has(input:disabled):not(:has(input:enabled)) {
+      cursor:   not-allowed;
+      opacity:  0.7;
+
       > label {
-        cursor:          not-allowed;
+        opacity:         1;
         pointer-events:  none;
       }
     }
   }
 
   // ── Fullwidth (Mobile-Only) ────────────────────────────────────────────────
-  @include u.bp-below("sm") {
+  @include u.bp-below(c.$mobile-breakpoint) {
     .segmented.is-fullwidth-mobile { @include _segmented-fullwidth; }
   }
 }

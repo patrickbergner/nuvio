@@ -1,7 +1,17 @@
+@use "sass:math";
 @use "../config" as c;
 @use "../config/themes" as t;
 @use "../config/utilities" as u;
 @use "../config/layers" as l;
+
+// Centers the first line of a horizontal label on the control beside it. A
+// small label is set smaller than the small control, so its em counts for less.
+@mixin _beside-control($label-size, $control-size: $label-size) {
+  $height: c.$input-height;
+  @if math.unit($height) == "em" { $height: $height * math.div($control-size, $label-size); }
+  font-size:    $label-size;
+  padding-top:  calc(($height - c.$line-height-base * 1em) / 2);
+}
 
 @include l.layer("components") {
   .label {
@@ -56,10 +66,12 @@
       }
 
       .button, .input, .select select {
+        // A button is not positioned on its own, and z-index needs it to be.
         &:not([disabled]) {
-          @include u.on-hover                { z-index: 2; }
-          &.is-hover                         { z-index: 2; }
+          @include u.on-hover { position: relative; z-index: 2; }
+          &.is-hover          { position: relative; z-index: 2; }
           &:focus, &.is-focused, &:active, &.is-active {
+            position: relative;
             z-index: 3;
             @include u.on-hover { z-index: 4; }
           }
@@ -72,33 +84,33 @@
     }
 
     &.is-horizontal {
-      @include u.bp-from("sm") { display: flex; }
+      @include u.bp-from(c.$mobile-breakpoint) { display: flex; }
     }
   }
 
   .field-label {
     .label { font-size: inherit; }
 
-    @include u.bp-below("sm") { margin-bottom: 0.5rem; }
+    @include u.bp-below(c.$mobile-breakpoint) { margin-bottom: 0.5rem; }
 
-    @include u.bp-from("sm") {
+    @include u.bp-from(c.$mobile-breakpoint) {
       flex-basis:         0;
       flex-grow:          1;
       flex-shrink:        0;
       margin-inline-end:  1.5rem;
       text-align:         end;
 
-      &.is-small  { font-size: c.$font-size-xs;   padding-top: 0.375em; }
-      &.is-normal {                               padding-top: 0.375em; }
-      &.is-medium { font-size: c.$font-size-lg;   padding-top: 0.375em; }
-      &.is-large  { font-size: c.$font-size-xl;   padding-top: 0.375em; }
+      &.is-small  { @include _beside-control(c.$font-size-xs, c.$font-size-sm); }
+      &.is-normal { @include _beside-control(c.$font-size-base); }
+      &.is-medium { @include _beside-control(c.$font-size-lg); }
+      &.is-large  { @include _beside-control(c.$font-size-xl); }
     }
   }
 
   .field-body {
     .field .field { margin-bottom: 0; }
 
-    @include u.bp-from("sm") {
+    @include u.bp-from(c.$mobile-breakpoint) {
       display:      flex;
       flex-basis:   0;
       flex-grow:    5;
@@ -124,7 +136,7 @@
     &.has-icons-left,
     &.has-icons-right {
       .input:focus ~ .icon,
-      .select:focus ~ .icon { @include t.theme("color", "ink-link"); }
+      .select:focus-within ~ .icon { @include t.theme("color", "ink-link"); }
 
       @each $name, $_ in c.$semantic-colors {
         .input.is-#{$name} ~ .icon,

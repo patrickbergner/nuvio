@@ -10,7 +10,7 @@
  *
  * Options:
  *   --seed=N        Reproducible palette (default: random)
- *   --harmony=TYPE  triadic | split-comp | analogous | complementary (default: random)
+ *   --harmony=TYPE  triadic | split-comp | analogous | complementary (default: picked by the seed)
  *   --write         Also write SCSS to generated-palette.scss in project root
  */
 
@@ -242,9 +242,9 @@ function scssBlock(palette, name) {
     `// Nuvio palette – "${name}" | seed: ${seed} | harmony: ${harmony}`,
     `// Re-generate: npm run palette -- --seed=${seed} --harmony=${harmony}`,
     `//`,
-    `// Paste into your entry-point file (e.g. src/main-full-auto.scss):`,
+    `// Paste into your entry-point file:`,
     ``,
-    `@use "nuvio/src/config" with (`,
+    `@use "nuvio" with (`,
     `  $semantic-color-additions: (`,
     row('primary',   primary,          primary),
     row('secondary', secondary.light,  secondary.dark),
@@ -257,17 +257,9 @@ function scssBlock(palette, name) {
     ``,
     `/* Navbar – paste into your CSS/SCSS after importing nuvio */`,
     `:root {`,
-    `  --nv-navbar-bg: ${navbar.light.bg};`,
-    `  --nv-navbar-text: ${navbar.light.text};`,
-    `  --nv-navbar-hover: ${navbar.light.hover};`,
-    `}`,
-    ``,
-    `@media (prefers-color-scheme: dark) {`,
-    `  :root {`,
-    `    --nv-navbar-bg: ${navbar.dark.bg};`,
-    `    --nv-navbar-text: ${navbar.dark.text};`,
-    `    --nv-navbar-hover: ${navbar.dark.hover};`,
-    `  }`,
+    `  --nv-navbar-bg: light-dark(${navbar.light.bg}, ${navbar.dark.bg});`,
+    `  --nv-navbar-text: light-dark(${navbar.light.text}, ${navbar.dark.text});`,
+    `  --nv-navbar-hover: light-dark(${navbar.light.hover}, ${navbar.dark.hover});`,
     `}`,
   ].join('\n');
 }
@@ -342,11 +334,17 @@ const HARMONY_KEYS = Object.keys(HARMONIES);
 
 const seed = args.seed
   ? (parseInt(args.seed, 10) >>> 0)
-  : (Math.random() * 0xFFFFFFFF | 0);
+  : (Math.random() * 0xFFFFFFFF >>> 0);
 
-const harmony = HARMONY_KEYS.includes(args.harmony)
-  ? args.harmony
-  : HARMONY_KEYS[Math.floor(Math.random() * HARMONY_KEYS.length)];
+if (args.harmony !== undefined && !HARMONY_KEYS.includes(args.harmony)) {
+  process.stderr.write(`error: unknown harmony '${args.harmony}', expected ${HARMONY_KEYS.join(' | ')}\n`);
+  process.exit(1);
+}
+
+// The seed picks the harmony as well, so it alone reproduces a palette. Its own
+// random stream keeps the pick independent of the primary hue.
+const harmony = args.harmony
+  ?? HARMONY_KEYS[Math.floor(mulberry32(~seed)() * HARMONY_KEYS.length)];
 
 const palette = generatePalette(seed, harmony);
 const name    = paletteName(palette.primaryHue, harmony);

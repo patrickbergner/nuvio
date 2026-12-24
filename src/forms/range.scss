@@ -1,11 +1,19 @@
 @use "../config" as c;
 @use "../config/themes" as t;
+@use "../config/utilities" as u;
 @use "../config/layers" as l;
+
+// ── Helper ───────────────────────────────────────────────────────────────────
+@mixin _ring {
+  outline:         2px solid var(--_ring);
+  outline-offset:  2px;
+}
 
 @include l.layer("components") {
   .range {
-    // --_fill: thumb color (overridden by semantic variants)
+    // Thumb and focus ring color, overridden by the semantic variants
     --_fill: var(--nv-fill-link);
+    --_ring: var(--nv-focus-ring);
 
     appearance:  none;
     background:  transparent;
@@ -57,12 +65,16 @@
 
     // ── Focus ────────────────────────────────────────────────────────────────
     &:focus-visible {
-      &::-webkit-slider-thumb {
-        box-shadow: 0 0 0 3px color-mix(in srgb, var(--nv-focus-ring) #{c.$focus-ring-opacity}, transparent);
-      }
-      &::-moz-range-thumb {
-        box-shadow: 0 0 0 3px color-mix(in srgb, var(--nv-focus-ring) #{c.$focus-ring-opacity}, transparent);
-      }
+      &::-webkit-slider-thumb { @include _ring; }
+      &::-moz-range-thumb     { @include _ring; }
+    }
+
+    // ── High Contrast ────────────────────────────────────────────────────────
+    @include u.high-contrast {
+      --_fill: Highlight !important;
+
+      &::-webkit-slider-runnable-track { outline: 1px solid CanvasText; }
+      &::-moz-range-track              { outline: 1px solid CanvasText; }
     }
 
     // ── Disabled ─────────────────────────────────────────────────────────────
@@ -81,15 +93,7 @@
     @each $name, $_ in c.$semantic-colors {
       &.is-#{$name} {
         --_fill: var(--nv-fill-#{$name});
-
-        &:focus-visible {
-          &::-webkit-slider-thumb {
-            box-shadow: 0 0 0 3px color-mix(in srgb, var(--nv-fill-#{$name}) #{c.$focus-ring-opacity}, transparent);
-          }
-          &::-moz-range-thumb {
-            box-shadow: 0 0 0 3px color-mix(in srgb, var(--nv-fill-#{$name}) #{c.$focus-ring-opacity}, transparent);
-          }
-        }
+        --_ring: var(--nv-ink-#{$name});
       }
     }
   }

@@ -14,9 +14,7 @@
     white-space:      nowrap;
     vertical-align:   middle;
 
-    // Asymmetric block padding rather than a transform: it shifts the centered
-    // label optically without touching the button's height or its icons.
-    padding-block:   calc(#{c.$button-padding-y} - #{c.$control-label-y-compensation}) calc(#{c.$button-padding-y} + #{c.$control-label-y-compensation});
+    @include u.label-padding-block(c.$button-padding-y);
     padding-inline:  c.$button-padding-x;
     line-height:     c.$button-line-height;
     border-style:   solid;
@@ -31,8 +29,8 @@
     height:           c.$input-height;
 
     cursor:       pointer;
-    user-select:  none;
     appearance:   none;
+    @include u.unselectable;
 
     transition: background-color c.$duration c.$easing,
       border-color c.$duration c.$easing,
@@ -59,38 +57,38 @@
       }
 
       transform:            translateY(c.$button-icon-y-compensation);
-      margin-inline-start:  -.3em + c.$button-icon-x-compensation;
+      margin-inline-start:  u.sum(-.3em, c.$button-icon-x-compensation);
       margin-inline-end:    0;
 
       /* vertical compensation (yc) micro adjustments for specific icons */
-      &.yc-up1   { transform: translateY(c.$button-icon-y-compensation - .5px); }
-      &.yc-up2   { transform: translateY(c.$button-icon-y-compensation - 1px); }
-      &.yc-up3   { transform: translateY(c.$button-icon-y-compensation - 1.5px); }
-      &.yc-down1 { transform: translateY(c.$button-icon-y-compensation + .5px); }
-      &.yc-down2 { transform: translateY(c.$button-icon-y-compensation + 1px); }
-      &.yc-down3 { transform: translateY(c.$button-icon-y-compensation + 1.5px); }
+      &.yc-up1   { transform: translateY(u.sum(c.$button-icon-y-compensation, -.5px)); }
+      &.yc-up2   { transform: translateY(u.sum(c.$button-icon-y-compensation, -1px)); }
+      &.yc-up3   { transform: translateY(u.sum(c.$button-icon-y-compensation, -1.5px)); }
+      &.yc-down1 { transform: translateY(u.sum(c.$button-icon-y-compensation, .5px)); }
+      &.yc-down2 { transform: translateY(u.sum(c.$button-icon-y-compensation, 1px)); }
+      &.yc-down3 { transform: translateY(u.sum(c.$button-icon-y-compensation, 1.5px)); }
     }
 
     &.has-icon-trailing .icon:last-child {
       margin-inline-start:  0;
-      margin-inline-end:    -.3em + c.$button-icon-x-compensation;
+      margin-inline-end:    u.sum(-.3em, c.$button-icon-x-compensation);
     }
 
     &.is-icon-only .icon {
-      margin-inline: -.4em + c.$button-icon-x-compensation;
+      margin-inline: u.sum(-.4em, c.$button-icon-x-compensation);
     }
 
     &.is-pill .icon {
-      margin-inline-start: -.5em + c.$button-icon-x-compensation;
+      margin-inline-start: u.sum(-.5em, c.$button-icon-x-compensation);
     }
 
     &.is-pill.has-icon-trailing .icon:last-child {
       margin-inline-start:  0;
-      margin-inline-end:    -.5em + c.$button-icon-x-compensation;
+      margin-inline-end:    u.sum(-.5em, c.$button-icon-x-compensation);
     }
 
     &.is-pill.is-icon-only .icon {
-      margin-inline: -1em + c.$button-icon-x-compensation;
+      margin-inline: u.sum(-1em, c.$button-icon-x-compensation);
     }
 
     @include u.on-hover {
@@ -160,8 +158,9 @@
           opacity: 1;
         }
 
+        // The ink, not the fill: a ring in a pale fill is lost on the page.
         &:focus-visible {
-          @include t.theme("outline-color", "fill-#{$name}");
+          @include t.theme("outline-color", "ink-#{$name}");
         }
 
         &[disabled],
@@ -310,10 +309,6 @@
             opacity: 1;
           }
 
-          &:focus-visible {
-            @include t.theme("outline-color", "fill-#{$name}");
-          }
-
           // The solid-fill spinner color would be invisible on a transparent face.
           &.is-loading::after {
             @include t.theme("border-color", "ink-#{$name}");
@@ -326,29 +321,52 @@
 
     // ── Ghost ────────────────────────────────────────────────────────────────
 
+    // Ghost keeps its empty face whatever semantic color is also set, and only
+    // takes that color's ink. The color fills the button again in every state
+    // below, hence the repetition.
     &.is-ghost {
-      background:    transparent;
-      border-color:  transparent;
-      box-shadow:    none;
-      @include t.theme("color", "ink-link");
-      text-decoration: none;
+      --_ink: var(--nv-ink-link); // overridden by the semantic variants
+      box-shadow:       none;
+      color:            var(--_ink);
+      text-decoration:  none;
+
+      @each $name, $_ in c.$semantic-colors {
+        &.is-#{$name} { --_ink: var(--nv-ink-#{$name}); }
+      }
+
+      &,
+      &:hover,
+      &.is-hover,
+      &:active,
+      &.is-active,
+      &[disabled],
+      fieldset[disabled] & {
+        background-color:  transparent;
+        border-color:      transparent;
+      }
 
       @include u.on-hover {
-        @include t.theme("color", "fill-link-hover");
+        @include t.ink-state(var(--_ink), 25%);
       }
       &.is-hover {
-        @include t.theme("color", "fill-link-hover");
+        @include t.ink-state(var(--_ink), 25%);
       }
 
       &:active,
       &.is-active {
-        @include t.theme("color", "fill-link-active");
+        @include t.ink-state(var(--_ink), 45%);
       }
 
-      // Ghost keeps the link ink whatever semantic color is also set – so does its
-      // spinner; the solid-fill override would be invisible here.
+      &.is-hoverless:hover,
+      &.is-hoverless.is-hover {
+        background-color:  transparent;
+        border-color:      transparent;
+        color:             var(--_ink);
+      }
+
+      // The solid-fill spinner color would be invisible here as well.
       &.is-loading::after {
-        @include t.theme("border-color", "ink-link");
+        border-color:        var(--_ink);
         border-right-color:  transparent;
         border-top-color:    transparent;
       }

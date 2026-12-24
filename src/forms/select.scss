@@ -26,14 +26,12 @@
     }
 
     select {
-      @include form-utilities.control;
+      @include form-utilities.control($wrapper: ".select");
       cursor:     pointer;
       display:    block;
       font-size:  1em;
       max-width:  100%;
-      outline:    none;
 
-      &::-ms-expand { display: none; }
       &:not([multiple]) { padding-inline-end: 2.5em; }
       &[multiple] {
         height:   auto;
@@ -69,7 +67,7 @@
             @include t.theme("border-color", "fill-#{$name}-active");
           }
           &:focus, &.is-focused {
-            box-shadow: 0 0 0 3px color-mix(in srgb, var(--nv-fill-#{$name}) #{c.$focus-ring-opacity}, transparent);
+            box-shadow: 0 0 0 3px color-mix(in srgb, var(--nv-ink-#{$name}) #{c.$focus-ring-opacity}, transparent);
           }
         }
       }

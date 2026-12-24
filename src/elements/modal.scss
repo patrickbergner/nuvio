@@ -13,6 +13,7 @@
     @include t.theme("background-color", "surface-1");
     @include t.theme("border-color",     "border");
     @include t.theme("color",            "text");
+    @include t.control-surface(2);
     border-radius:  c.$modal-radius;
     border-style:   solid;
     border-width:   c.$modal-border-width;
@@ -47,8 +48,9 @@
   }
 
   // Native modal dialogs block interaction with the page but not scrolling. Base
-  // already sets `scrollbar-gutter: stable`, so this costs no layout shift.
-  html:has(dialog.modal[open]) {
+  // already sets `scrollbar-gutter: stable`, so this costs no layout shift. A
+  // dialog opened without a backdrop leaves the page usable, hence :modal.
+  html:has(dialog.modal:modal) {
     overflow: hidden;
   }
 

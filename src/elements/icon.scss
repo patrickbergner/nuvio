@@ -53,11 +53,11 @@
       @include u.close-x;
     }
 
-    &.yc-up1   { transform: translateY(c.$text-icon-y-compensation - .5px); }
-    &.yc-up2   { transform: translateY(c.$text-icon-y-compensation - 1px); }
-    &.yc-up3   { transform: translateY(c.$text-icon-y-compensation - 1.5px); }
-    &.yc-down1 { transform: translateY(c.$text-icon-y-compensation + .5px); }
-    &.yc-down2 { transform: translateY(c.$text-icon-y-compensation + 1px); }
-    &.yc-down3 { transform: translateY(c.$text-icon-y-compensation + 1.5px); }
+    &.yc-up1   { transform: translateY(u.sum(c.$text-icon-y-compensation, -.5px)); }
+    &.yc-up2   { transform: translateY(u.sum(c.$text-icon-y-compensation, -1px)); }
+    &.yc-up3   { transform: translateY(u.sum(c.$text-icon-y-compensation, -1.5px)); }
+    &.yc-down1 { transform: translateY(u.sum(c.$text-icon-y-compensation, .5px)); }
+    &.yc-down2 { transform: translateY(u.sum(c.$text-icon-y-compensation, 1px)); }
+    &.yc-down3 { transform: translateY(u.sum(c.$text-icon-y-compensation, 1.5px)); }
   }
 }

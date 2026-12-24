@@ -1,5 +1,4 @@
-@use "nuvio/src/config" with (
-    $output-mode: "auto",
+@use "nuvio" with (
     $column-count: 12,
     $semantic-color-excludes: ("secondary", "info", "bright", "dim"),
     $semantic-color-additions: (
@@ -20,8 +19,6 @@
     $font-weight-bold:      700,
     $font-weight-extrabold: 700,
 );
-
-@use "nuvio/src/includes-full";
 
 /* purgecss start ignore */
 @use "./icons-generated";

@@ -1,15 +1,15 @@
 # Minimized Custom Bundle
 
 A self-contained starter that shows how a real consumer would integrate Nuvio:
-pick a subset of modules, self-host fonts, subset them aggressively, and
-minify the shipped CSS. It ships **no JavaScript at all** – the navbar menu and
+configure it, strip what the page does not use, self-host fonts, subset them
+aggressively, and minify the shipped CSS. It ships **no JavaScript at all** – the navbar menu and
 the theme switch are both native browser features.
 
 ## What This Demo Ships
 
-- **Nuvio** – base component set plus navbar and a small forms subset
-  (`controls`, `input`, `button`), configured in `auto` theme mode with a
-  custom semantic color and a 12-column grid.
+- **Nuvio** – the full component set, configured in `auto` theme mode with a
+  custom semantic color and a 12-column grid. PurgeCSS then drops every rule
+  `index.html` does not use.
 - **Source Sans 3** – self-hosted via [`@fontsource/source-sans-3`][fs].
   The static `latin` 400 and 700 `.woff2` files are subsetted at build time to
   Western European glyphs, hand-picked typographic punctuation (dashes, smart

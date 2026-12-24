@@ -18,7 +18,7 @@ $flex-direction-values: (
     }
   }
 
-  @include u.bp-below("sm") {
+  @include u.bp-below(c.$mobile-breakpoint) {
     @each $value in $flex-direction-values {
       .has-direction-#{$value}-mobile {
         flex-direction: #{$value} !important;
@@ -38,7 +38,7 @@ $flex-direction-values: (
     }
   }
 
-  @include u.bp-below("sm") {
+  @include u.bp-below(c.$mobile-breakpoint) {
     @each $class, $value in $flex-wrap-values {
       .is-#{$class}-mobile {
         flex-wrap: #{$value} !important;
@@ -65,7 +65,7 @@ $flex-direction-values: (
     }
   }
 
-  @include u.bp-below("sm") {
+  @include u.bp-below(c.$mobile-breakpoint) {
     @each $value in $justify-content-values {
       .has-justify-content-#{$value}-mobile {
         justify-content: #{$value} !important;
@@ -92,7 +92,7 @@ $flex-direction-values: (
     }
   }
 
-  @include u.bp-below("sm") {
+  @include u.bp-below(c.$mobile-breakpoint) {
     @each $value in $align-content-values {
       .has-align-content-#{$value}-mobile {
         align-content: #{$value} !important;
@@ -118,7 +118,7 @@ $flex-direction-values: (
     }
   }
 
-  @include u.bp-below("sm") {
+  @include u.bp-below(c.$mobile-breakpoint) {
     @each $value in $align-items-values {
       .has-align-items-#{$value}-mobile {
         align-items: #{$value} !important;
@@ -141,7 +141,7 @@ $flex-direction-values: (
     }
   }
 
-  @include u.bp-below("sm") {
+  @include u.bp-below(c.$mobile-breakpoint) {
     @each $value in $align-self-values {
       .has-align-self-#{$value}-mobile {
         align-self: #{$value} !important;
@@ -161,7 +161,7 @@ $flex-direction-values: (
       }
     }
 
-    @include u.bp-below("sm") {
+    @include u.bp-below(c.$mobile-breakpoint) {
       @for $i from 0 through 5 {
         .has-#{$value}-#{$i}-mobile {
           flex-#{$value}: $i !important;
@@ -183,7 +183,7 @@ $flex-direction-values: (
       }
     }
 
-    @include u.bp-below("sm") {
+    @include u.bp-below(c.$mobile-breakpoint) {
       @each $name, $value in c.$spacing-gaps {
         .has-#{$gap-type}-#{$name}-mobile {
           #{$gap-type}: #{$value} !important;
@@ -196,7 +196,7 @@ $flex-direction-values: (
     height: 100% !important;
   }
 
-  @include u.bp-below("sm") {
+  @include u.bp-below(c.$mobile-breakpoint) {
     .is-fullheight-mobile {
       height: 100% !important;
     }

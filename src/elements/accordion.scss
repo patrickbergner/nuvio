@@ -14,6 +14,7 @@
     @include u.block(math.div(c.$block-spacing, 3));
     @include t.theme("background-color", "surface-1");
     @include t.theme("border-color",     "border");
+    @include t.control-surface(2);
     border-radius:  c.$accordion-radius;
     border-style:   solid;
     border-width:   c.$accordion-border-width;

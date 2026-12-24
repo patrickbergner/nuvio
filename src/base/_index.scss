@@ -1,3 +1,4 @@
+@use "sass:string";
 @use "../config" as c;
 @use "../config/themes" as t;
 @use "../config/utilities" as u;
@@ -24,6 +25,12 @@
   *::before,
   *::after {
     box-sizing: border-box;
+  }
+
+  // Component classes set a display of their own, which beats the browser's
+  // rule for this attribute. until-found stays in place to be searchable.
+  [hidden]:not([hidden="until-found"]) {
+    display: none !important;
   }
 
   body {
@@ -84,11 +91,11 @@
     }
 
     @include u.on-hover {
-      @include t.theme("color", "fill-link-hover");
+      @include t.ink-state(var(--nv-ink-link), 25%);
     }
 
     &:active {
-      @include t.theme("color", "fill-link-active");
+      @include t.ink-state(var(--nv-ink-link), 45%);
     }
 
     &:focus-visible {
@@ -112,8 +119,11 @@
     > li {
       position: relative;
 
+      // An en dash, escaped to keep the compiled CSS plain ASCII. A literal
+      // one makes Sass start the minified files with a byte-order mark, which
+      // breaks their first rule once they are inlined or concatenated.
       &::before {
-        content:             "–";
+        content:             string.unquote('"\\2013"');
         position:            absolute;
         inset-inline-start:  -#{c.$ul-list-indent};
         width:               c.$ul-list-indent;

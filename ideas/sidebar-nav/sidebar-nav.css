@@ -67,7 +67,7 @@
 .sidebar-item.is-active {
   background-color: color-mix(in srgb, var(--nv-fill-link) 14%, transparent);
   border-color: color-mix(in srgb, var(--nv-fill-link) 40%, transparent);
-  color: var(--nv-fill-link);
+  color: color-mix(in srgb, var(--nv-text-highlight) 25%, var(--nv-ink-link));
 }
 .sidebar-item .icon {
   flex-shrink: 0;
@@ -142,6 +142,11 @@
     transition-property: opacity;
   }
 }
+@media (forced-colors: active) {
+  .sidebar-burger span {
+    background-color: ButtonText;
+  }
+}
 .sidebar-burger span:nth-child(1) {
   top: calc(50% - 8px);
 }
@@ -162,7 +167,7 @@
   transform: translateY(-7px) rotate(-45deg);
 }
 
-@media screen and (max-width: 768px) {
+@media screen and (width < 769px) {
   .sidebar-layout {
     flex-direction: column;
   }
